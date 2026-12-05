@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { advanceTimer, createTimer, formatCountdown, pauseTimer, startTimer, validMinutes } from './focus.timer';
-import './focus.css';
-import { saveStudySession } from '../profile/activity.storage';
+import { formatCountdown } from './focus.timer';
+import { useTrackedFocus } from './useTrackedFocus';
 import type { StudySession } from '../profile/activity.storage';
+import type { PlannerState } from '../planner/planner.types';
+import { credited, dayKey, dayPending, MINUTE, topicsForRange } from '../planner/planner.engine';
+import { formatDuration, formatRemaining } from '../../shared/duration';
+import './focus.css';
+import '../planner/planner.css';
 
 const labels = {
   ready: 'Tu momento de calma empieza aquí.',
@@ -12,83 +16,36 @@ const labels = {
   completed: '¡Sesión completada! Ahora, un descanso merecido.',
 };
 
-export default function Focus({ onSessionCompleted }: { onSessionCompleted: (session: StudySession) => void }) {
+interface FocusProps {
+  onSessionCompleted: (session: StudySession) => void;
+  planner: PlannerState;
+  selectedPlanId: string;
+  onSelectPlan: (id: string) => void;
+  onBusyChange: (busy: boolean) => void;
+}
+export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange }: FocusProps) {
   const [minutesInput, setMinutesInput] = useState('30');
-  const [timer, setTimer] = useState(() => createTimer(30));
-  const [error, setError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
-  const pendingSession = useRef<StudySession | null>(null);
-  const [historyWarning, setHistoryWarning] = useState('');
+  const tracked = useTrackedFocus(onSessionCompleted);
+  const { timer, warning: historyWarning } = tracked;
   const minutes = Number(minutesInput);
-  const valid = validMinutes(minutes);
   const locked = timer.phase === 'running' || timer.phase === 'paused';
-  const displayMs = timer.phase === 'ready' && valid ? minutes * 60_000 : timer.remainingMs;
+  useEffect(() => onBusyChange(locked), [locked, onBusyChange]);
+  const displayMs = timer.phase === 'ready' ? minutes * MINUTE : timer.remainingMs;
   const progress = Math.min(100, Math.max(0, (1 - timer.remainingMs / timer.durationMs) * 100));
-  const studiedMinutes = Math.floor((timer.durationMs - timer.remainingMs) / 60_000);
+  const studiedMinutes = Math.floor((timer.durationMs - timer.remainingMs) / MINUTE);
   const circumference = 2 * Math.PI * 120;
-
-  useEffect(() => {
-    if (timer.phase !== 'running') return;
-    const update = () => setTimer((current) => advanceTimer(current, performance.now()));
-    const interval = window.setInterval(update, 250);
-    window.addEventListener('focus', update);
-    document.addEventListener('visibilitychange', update);
-    return () => {
-      window.clearInterval(interval);
-      window.removeEventListener('focus', update);
-      document.removeEventListener('visibilitychange', update);
-    };
-  }, [timer.phase]);
-
-  function recordCompletedSession(): boolean {
-    const session = pendingSession.current;
-    if (!session) return true;
-    if (!session.completedAt) session.completedAt = new Date().toISOString();
-    try {
-      saveStudySession(session);
-      pendingSession.current = null;
-      setHistoryWarning('');
-      onSessionCompleted(session);
-      return true;
-    } catch {
-      setHistoryWarning('Has completado la sesión, pero no se ha podido guardar en tu perfil. Comprueba el almacenamiento del navegador y reintenta antes de cerrar la página.');
-      return false;
-    }
-  }
-
-  useEffect(() => {
-    if (timer.phase === 'completed') recordCompletedSession();
-  }, [timer.phase]);
-
+  const today = dayKey(new Date());
+  const selectedPlan = planner.data.plans.find((plan) => plan.id === selectedPlanId);
+  const run = planner.data.runs.find((item) => item.id === tracked.runId);
+  const runCredit = run?.days.reduce((sum, day) => sum + day.creditedMs, 0) ?? 0;
+  const runExtra = run?.days.reduce((sum, day) => sum + day.studiedMs - day.creditedMs, 0) ?? 0;
+  const pending = selectedPlan ? dayPending(planner.data, selectedPlan, today) : 0;
   function beginSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked) return;
-    if (timer.phase === 'completed' && !recordCompletedSession()) return;
-    if (!valid) {
-      setError('Elige entre 30 y 120 minutos, en saltos de 10.');
-      return;
-    }
-    setError('');
-    setConfirmReset(false);
-    pendingSession.current = {
-      id: typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      minutes,
-      completedAt: '',
-      comment: '',
-      published: false,
-    };
-    setHistoryWarning('');
-    setTimer(startTimer(createTimer(minutes), performance.now()));
+    if (tracked.begin(minutes, selectedPlanId || null)) setConfirmReset(false);
   }
-
-  function resetSession() {
-    pendingSession.current = null;
-    setTimer(createTimer(timer.durationMs / 60_000));
-    setMinutesInput(String(timer.durationMs / 60_000));
-    setConfirmReset(false);
-    setError('');
-  }
-
+  function resetSession() { if (tracked.reset()) { setMinutesInput(String(timer.durationMs / MINUTE)); setConfirmReset(false); } }
   return (
     <section className="studonium-focus" aria-labelledby="focus-title">
       <header className="studonium-focus-heading">
@@ -122,21 +79,19 @@ export default function Focus({ onSessionCompleted }: { onSessionCompleted: (ses
               <span className="studonium-focus-time" role="timer" aria-label="Tiempo restante" aria-live="off">
                 {formatCountdown(displayMs)}
               </span>
-              <span className="studonium-focus-time-label">{timer.phase === 'completed' ? 'un pequeño gran logro' : 'minutos para tus metas'}</span>
+              <span className="studonium-focus-time-label">{timer.phase === 'completed' ? 'un pequeño gran logro' : 'tiempo para tus metas'}</span>
             </div>
             <span className="studonium-focus-spark spark-right" aria-hidden="true">✧</span>
           </div>
 
           <p className="studonium-focus-encouragement" role="status">{labels[timer.phase]}</p>
-          {historyWarning && <div className="studonium-focus-history-warning" role="alert"><p>{historyWarning}</p><button type="button" className="studonium-focus-secondary" onClick={() => recordCompletedSession()}>Reintentar guardado</button></div>}
+          {historyWarning && <div className="studonium-focus-history-warning" role="alert"><p>{historyWarning}</p><button type="button" className="studonium-focus-secondary" onClick={tracked.retry}>Reintentar guardado</button></div>}
 
           {locked && (
             <div className="studonium-focus-controls">
               <button type="button" className="studonium-focus-primary" onClick={() => {
                 setConfirmReset(false);
-                setTimer((current) => timer.phase === 'running'
-                  ? pauseTimer(current, performance.now())
-                  : startTimer(current, performance.now()));
+                tracked.pauseOrResume();
               }}>
                 {timer.phase === 'running' ? 'Ⅱ Pausar' : '▷ Continuar'}
               </button>
@@ -150,14 +105,14 @@ export default function Focus({ onSessionCompleted }: { onSessionCompleted: (ses
 
           {confirmReset && (
             <div id="focus-reset-confirm" className="studonium-focus-reset" role="group" aria-label="Confirmar reinicio">
-              <p>¿Volver a empezar? Se perderá el avance de esta sesión. Si sigue en marcha, el tiempo continúa hasta que confirmes o pauses.</p>
+              <p>¿Volver a empezar? El tiempo ya estudiado se conserva en tu perfil y en el plan. Solo se reinicia la cuenta atrás; esta sesión no contará como completada.</p>
               <button type="button" className="studonium-focus-secondary" onClick={() => setConfirmReset(false)}>Cancelar</button>
               <button type="button" className="studonium-focus-primary" onClick={resetSession}>Sí, reiniciar</button>
             </div>
           )}
 
           <div className="studonium-focus-session-summary">
-            <span><strong>{timer.phase === 'ready' ? 0 : studiedMinutes}</strong> min de concentración</span>
+            <span><strong>{formatDuration(timer.phase === 'ready' ? 0 : studiedMinutes)}</strong> de concentración</span>
             <span><strong>{Math.floor(progress)} %</strong> del objetivo</span>
           </div>
         </section>
@@ -165,28 +120,28 @@ export default function Focus({ onSessionCompleted }: { onSessionCompleted: (ses
         <aside className="studonium-focus-side">
           <form className="studonium-focus-settings" onSubmit={beginSession}>
             <p className="studonium-focus-eyebrow">DALE UN HUEQUITO A TU OBJETIVO</p>
+            <label className="studonium-focus-plan-select">¿Para qué quieres estudiar?<select value={selectedPlanId} disabled={locked} onChange={(e) => onSelectPlan(e.target.value)}><option value="">Estudio libre</option>{planner.data.plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · Hoy: {formatRemaining(dayPending(planner.data, plan, today))} pendiente</option>)}</select></label>
+            {selectedPlan && <div className="studonium-focus-plan-summary"><strong>{selectedPlan.name}</strong><p>Hoy queda {formatRemaining(pending)}.</p><p>{topicsForRange(selectedPlan, credited(planner.data, selectedPlan.id), pending).join(' → ')}</p><p>Esta sesión: {formatDuration(Math.floor(runCredit / MINUTE))} al plan · {formatDuration(Math.floor(runExtra / MINUTE))} de estudio extra.</p><p>El tiempo que supere el objetivo pendiente se registra como estudio extra, sin inflar el plan.</p>{pending > 0 && pending < 30 * MINUTE && <p>Puedes completar lo pendiente durante una sesión de 30 min. Si paras antes, el tiempo efectivo también queda guardado.</p>}</div>}
+            {planner.error && <p role="alert" className="studonium-planner-error">{planner.error}</p>}
             <h2>¿Cuánto tiempo para ti?</h2>
-            <p>Elige entre 30 y 120 minutos (2 horas), en saltos de 10.</p>
-            <label className="studonium-focus-duration-label" htmlFor="focus-minutes">Duración en minutos</label>
+            <p>Elige de 30 min a 2 h 0 min, en saltos de diez minutos.</p>
+            <label className="studonium-focus-duration-label" htmlFor="focus-minutes">Duración de la sesión</label>
             <div className="studonium-focus-duration-controls">
-              <button type="button" aria-label="Restar diez minutos" disabled={locked || !valid || minutes <= 30}
+              <button type="button" aria-label="Restar diez minutos" disabled={locked || minutes <= 30}
                 onClick={() => setMinutesInput(String(minutes - 10))}>−</button>
-              <input id="focus-minutes" type="number" min="30" max="120" step="10" required inputMode="numeric"
-                value={minutesInput} disabled={locked} aria-describedby="focus-duration-help"
-                onChange={(event) => { setMinutesInput(event.target.value); setError(''); }} />
-              <button type="button" aria-label="Añadir diez minutos" disabled={locked || !valid || !validMinutes(minutes + 10)}
+              <select id="focus-minutes" value={minutesInput} disabled={locked} aria-describedby="focus-duration-help" onChange={(event) => setMinutesInput(event.target.value)}>{Array.from({ length: 10 }, (_, index) => 30 + index * 10).map((value) => <option key={value} value={value}>{formatDuration(value)}</option>)}</select>
+              <button type="button" aria-label="Añadir diez minutos" disabled={locked || minutes >= 120}
                 onClick={() => setMinutesInput(String(minutes + 10))}>＋</button>
             </div>
             <div className="studonium-focus-presets" aria-label="Duraciones habituales">
               {[30, 60, 90, 120].map((preset) => (
                 <button key={preset} type="button" disabled={locked} aria-pressed={minutes === preset}
-                  onClick={() => { setMinutesInput(String(preset)); setError(''); }}>{preset} min</button>
+                  onClick={() => { setMinutesInput(String(preset)); }}>{formatDuration(preset)}</button>
               ))}
             </div>
             <p id="focus-duration-help" className="studonium-focus-help">{locked
               ? 'La duración se mantiene durante la sesión. Reinicia para cambiarla.'
-              : 'Desde 30 hasta 120 minutos, siempre en saltos de 10.'}</p>
-            {error && <p className="studonium-focus-error" role="alert">{error}</p>}
+              : 'Desde 30 min hasta 2 h 0 min, siempre en saltos de diez minutos.'}</p>
             {!locked && <button type="submit" className="studonium-focus-primary studonium-focus-start">
               {timer.phase === 'completed' ? '▷ Empezar otra sesión' : '▷ Empezar mi sesión'}
             </button>}
@@ -196,12 +151,12 @@ export default function Focus({ onSessionCompleted }: { onSessionCompleted: (ses
             <span className="studonium-focus-coming">PRÓXIMAMENTE</span>
             <span className="studonium-focus-coin" aria-hidden="true">✦</span>
             <h2 id="focus-rewards-title">Tu constancia tendrá premio.</h2>
-            <p>Las sesiones de 30 a 120 minutos serán la base de los futuros puntos de estudio. Todavía no se conceden puntos.</p>
+            <p>Las sesiones de 30 min a 2 h 0 min serán la base de los futuros puntos de estudio. Todavía no se conceden puntos.</p>
           </section>
         </aside>
       </div>
 
-      <p className="studonium-focus-footnote">Las pausas no suman tiempo. Puedes visitar otras secciones sin perder la cuenta atrás. Las sesiones completadas se guardan en tu perfil local; al recargar o cerrar la página se reinicia la sesión en curso.</p>
+      <p className="studonium-focus-footnote">Las pausas no suman. El tiempo real se guarda cada segundo, al pausar y al salir. Si recargas, se detiene la sesión en curso y su progreso guardado se conserva. Solo las sesiones terminadas suman una sesión completada.</p>
     </section>
   );
 }

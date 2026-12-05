@@ -1,3 +1,6 @@
+import type { PlannerState } from '../planner/planner.types';
+import PlanDayCards from '../planner/PlanDayCards';
+import { formatDuration } from '../../shared/duration';
 import { useEffect, useState } from 'react';
 import {
   WEEKDAYS,
@@ -37,7 +40,7 @@ function eventSchedule(event: CalendarEvent): string {
     : `${event.startTime}–${event.endTime}`;
 }
 
-export default function Calendar() {
+export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner: PlannerState; onStudy: (id: string) => void; onOpenPlanner: () => void }) {
   const [today, setToday] = useState(() => new Date());
   const [visibleMonth, setVisibleMonth] = useState(() =>
     startOfMonth(new Date()),
@@ -196,10 +199,12 @@ export default function Calendar() {
           onClick={openNewEvent}
           disabled={storageBlocked}
         >
-          <span aria-hidden="true">＋</span> Nuevo plan
+          <span aria-hidden="true">＋</span> Nuevo evento
         </button>
       </header>
 
+      <button type="button" className="studonium-calendar-add-day" onClick={onOpenPlanner}>✧ Plan personalizado para examen · Crear o ver mis planes</button>
+      {planner.error && <p className="studonium-planner-error" role="alert">{planner.error}</p>}
       {message && (
         <p className="studonium-calendar-message" role="status">
           {message}
@@ -256,6 +261,7 @@ export default function Calendar() {
           >
             {days.map((day) => {
               const key = dateKey(day);
+              const planItems = planner.data.plans.filter((plan) => plan.examDate === key || plan.days.some((target) => target.date === key));
               const isToday = key === todayKey;
               const isSelected = key === selectedKey;
               const isOutside =
@@ -278,7 +284,7 @@ export default function Calendar() {
                   key={key}
                   type="button"
                   className={classes}
-                  aria-label={`${formatFullDate(day)}. ${dayEvents.length} planes`}
+                  aria-label={`${formatFullDate(day)}. ${dayEvents.length + planItems.length} elementos`}
                   aria-current={isToday ? 'date' : undefined}
                   aria-pressed={isSelected}
                   onClick={() => selectDay(day)}
@@ -298,6 +304,8 @@ export default function Calendar() {
                     className="studonium-calendar-day-events"
                     aria-hidden="true"
                   >
+                    {planItems.slice(0, 2).map((plan) => <span className="studonium-calendar-plan-chip" key={plan.id}>{plan.examDate === key ? 'Examen' : formatDuration(plan.days.find((target) => target.date === key)!.minutes)} · {plan.name}</span>)}
+                    {planItems.length > 2 && <span className="studonium-calendar-more">+{planItems.length - 2} objetivos</span>}
                     {dayEvents.slice(0, 2).map((event) => (
                       <span
                         key={event.id}
@@ -348,9 +356,7 @@ export default function Calendar() {
               {formatFullDate(selectedDate)}
             </h2>
             <p className="studonium-calendar-day-count">
-              {selectedEvents.length === 1
-                ? '1 plan en tu agenda'
-                : `${selectedEvents.length} planes en tu agenda`}
+              {selectedEvents.length} eventos · {planner.data.plans.filter((plan) => plan.examDate === selectedKey || plan.days.some((day) => day.date === selectedKey)).length} elementos de examen
             </p>
           </div>
 
@@ -363,7 +369,8 @@ export default function Calendar() {
             ＋ Añadir a este día
           </button>
 
-          {selectedEvents.length === 0 ? (
+          <PlanDayCards data={planner.data} date={selectedKey} onStudy={onStudy} />
+          {selectedEvents.length === 0 && !planner.data.plans.some((plan) => plan.examDate === selectedKey || plan.days.some((day) => day.date === selectedKey)) ? (
             <div className="studonium-calendar-empty">
               <span
                 className="studonium-calendar-empty-art"

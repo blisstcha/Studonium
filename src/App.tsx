@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import './App.css';
 import Calendar from './features/calendar/Calendar';
 import CalendarReminders from './features/calendar/CalendarReminders';
 import Focus from './features/focus/Focus';
+import ExamPlanner from './features/planner/ExamPlanner';
+import { usePlanner } from './features/planner/planner.storage';
 import SessionReview from './features/focus/SessionReview';
 import type { StudySession } from './features/profile/activity.storage';
 import Profile from './features/profile/Profile';
@@ -88,8 +90,22 @@ export default function App() {
   const [goals, setGoals] = useState(initialGoals);
   const [notice, setNotice] = useState('');
   const [sessionToReview, setSessionToReview] = useState<StudySession | null>(null);
-  const [activePage, setActivePage] = useState<'home' | 'calendar' | 'focus' | 'profile' | 'shop'>('home');
+  const [activePage, setActivePage] = useState<'home' | 'calendar' | 'focus' | 'profile' | 'shop' | 'planner'>('home');
 
+  const planner = usePlanner();
+  const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [focusBusy, setFocusBusy] = useState(false);
+  function studyPlan(id: string) {
+    setActivePage('focus');
+    if (focusBusy && selectedPlanId !== id) {
+      setNotice('Ya tienes una sesión en curso. Termínala o reiníciala antes de cambiar de plan.');
+      return;
+    }
+    setSelectedPlanId(id);
+    setNotice('');
+    document.getElementById('inicio')?.focus();
+  }
+  function openPlanner() { setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus(); }
   const wallet = useWallet();
   const [shopCategory, setShopCategory] = useState<ShopCategory>('coins');
 
@@ -168,6 +184,7 @@ export default function App() {
 
         <nav className="navigation" aria-label="Navegación principal">
           {navigation.map((item) => (
+            <Fragment key={item.name}>
             <button
               key={item.name}
               type="button"
@@ -188,6 +205,8 @@ export default function App() {
               <span>{item.label}</span>
               {item.name === 'social' && <span className="soon-dot" />}
             </button>
+            {item.name === 'calendar' && <button type="button" className="nav-plan-link" aria-label="Plan personalizado para examen" aria-current={activePage === 'planner' ? 'page' : undefined} onClick={openPlanner}><span aria-hidden="true">✧</span><span>Plan para examen</span></button>}
+            </Fragment>
           ))}
         </nav>
 
@@ -210,7 +229,7 @@ export default function App() {
           <span className="page-label">
             {activePage === 'home'
               ? 'Tu espacio de estudio'
-              : activePage === 'calendar' ? 'Tu agenda personal' : activePage === 'profile' ? 'Tu pequeño universo' : activePage === 'shop' ? 'Tu tienda Studonium' : 'Tu espacio de concentración'}
+              : activePage === 'planner' ? 'Tu plan de examen' : activePage === 'calendar' ? 'Tu agenda personal' : activePage === 'profile' ? 'Tu pequeño universo' : activePage === 'shop' ? 'Tu tienda Studonium' : 'Tu espacio de concentración'}
           </span>
           <div className="user-area">
             <div className="studonium-wallet">
@@ -231,9 +250,10 @@ export default function App() {
         <CalendarReminders />
         {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} />}
         {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} />}
-        {activePage === 'calendar' && <Calendar />}
+        {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => setActivePage('calendar')} />}
+        {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} />}
         <div hidden={activePage !== 'focus'}>
-          <Focus onSessionCompleted={setSessionToReview} />
+          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} />
         </div>
 
         <div hidden={activePage !== 'home'}>

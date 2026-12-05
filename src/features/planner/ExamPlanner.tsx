@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { buildSchedule, credited, dayKey, dayPending, MINUTE, planTotal, topicProgress, topicsForRange, validDay } from './planner.engine';
+import { reorganizePlan, saveExamPlan } from './planner.storage';
+import type { ExamPlan, PlannerState } from './planner.types';
+import { formatDuration, formatRemaining } from '../../shared/duration';
+import DurationField from './DurationField';
+import './planner.css';
+
+const WEEK = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const DATE_FORMAT = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+function uid() { return crypto.randomUUID(); }
+function dateLabel(date: string) { return DATE_FORMAT.format(new Date(`${date}T12:00:00`)); }
+function freshPlan(): ExamPlan {
+  const exam = new Date(); exam.setDate(exam.getDate() + 10);
+  return { id: uid(), name: '', subject: '', startDate: dayKey(new Date()), examDate: dayKey(exam), weekdays: [0, 1, 2, 3, 4, 5, 6], dailyMinutes: 120, topics: [{ id: uid(), name: '', minutes: 60 }], days: [] };
+}
+
+export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: PlannerState; onStudy: (id: string) => void; onOpenAgenda: () => void }) {
+  const [draft, setDraft] = useState(freshPlan);
+  const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [limits, setLimits] = useState<Record<string, number>>({});
+  const schedule = buildSchedule(state.data, draft);
+  const today = dayKey(new Date());
+  const total = planTotal(draft);
+  const shortfall = total > 0 && schedule.missing > 1;
+
+  function validate(): boolean {
+    if (!draft.name.trim() || draft.topics.some((topic) => !topic.name.trim() || !Number.isSafeInteger(topic.minutes) || topic.minutes < 10 || topic.minutes % 10 !== 0)) { setError('Pon nombre al examen y a cada tema. Cada tema necesita al menos 10 minutos, en saltos de diez.'); return false; }
+    if (!validDay(draft.startDate) || !validDay(draft.examDate) || draft.startDate < today || draft.examDate <= draft.startDate) { setError('El inicio debe ser hoy o después, y el examen posterior al inicio.'); return false; }
+    if (!draft.weekdays.length) { setError('Selecciona al menos un día de estudio.'); return false; }
+    if (shortfall) { setError('El tiempo elegido no alcanza. Usa el mínimo viable o ajusta los temas y los días.'); return false; }
+    setError(''); return true;
+  }
+  function showPreview(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (validate()) setPreview(true); }
+  function save() {
+    if (!validate()) { setPreview(false); return; }
+    try { saveExamPlan({ ...draft, name: draft.name.trim(), subject: draft.subject.trim(), topics: draft.topics.map((topic) => ({ ...topic, name: topic.name.trim() })) }); setEditing(false); setPreview(false); setDraft(freshPlan()); setMessage('Plan añadido a Agenda sin horarios. Puedes cumplir sus objetivos diarios desde Focus.'); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : 'No se ha podido guardar el plan.'); setPreview(false); }
+  }
+  function reorder(index: number, direction: number) {
+    const topics = [...draft.topics]; const target = index + direction;
+    [topics[index], topics[target]] = [topics[target], topics[index]];
+    setDraft({ ...draft, topics });
+  }
+  function reorganize(id: string) {
+    try { reorganizePlan(id, today, limits[id]); setMessage('Pendientes reorganizados desde hoy. El progreso anterior se conserva.'); setError(''); }
+    catch (caught) { setError(caught instanceof Error ? caught.message : 'No se ha podido reorganizar.'); }
+  }
+
+  return <section className="studonium-planner" aria-labelledby="exam-planner-title">
+    <header className="studonium-planner-heading"><div><p className="studonium-planner-eyebrow">UN PLAN QUE SE ADAPTA A TI</p><h1 id="exam-planner-title">Plan personalizado para examen <span>✧</span></h1><p>Tus temas en orden. Tus objetivos sin horario. Estudia cuando te venga bien.</p></div><button type="button" className="studonium-planner-primary" onClick={() => { setEditing(true); setPreview(false); setDraft(freshPlan()); setError(''); }}>＋ Crear plan</button></header>
+    {state.error && <p className="studonium-planner-error" role="alert">{state.error}</p>}
+    {message && <p className="studonium-planner-message" role="status">{message} <button type="button" onClick={onOpenAgenda}>Ver Agenda ↗</button></p>}
+    {error && <p className="studonium-planner-error" role="alert">{error}</p>}
+
+    {editing && !preview && <form className="studonium-planner-card studonium-planner-form" onSubmit={showPreview}>
+      <h2>Prepara tu examen, paso a paso</h2>
+      <div className="studonium-planner-row"><label>Nombre del examen<input required maxLength={80} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Por ejemplo: Física · primer parcial" /></label><label>Asignatura (opcional)<input maxLength={80} value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} /></label></div>
+      <div className="studonium-planner-row"><label>Empiezo a estudiar<input required type="date" min={today} max="2100-12-30" value={draft.startDate} onChange={(e) => setDraft({ ...draft, startDate: e.target.value })} /></label><label>Fecha del examen<input required type="date" min={draft.startDate} max="2100-12-31" value={draft.examDate} onChange={(e) => setDraft({ ...draft, examDate: e.target.value })} /></label></div>
+      <p className="studonium-planner-help">El día del examen queda fuera del reparto.</p>
+      <fieldset className="studonium-planner-weekdays"><legend>¿Qué días puedes estudiar?</legend>{[1, 2, 3, 4, 5, 6, 0].map((day) => <label key={day}><input type="checkbox" checked={draft.weekdays.includes(day)} onChange={(e) => setDraft({ ...draft, weekdays: e.target.checked ? [...draft.weekdays, day] : draft.weekdays.filter((n) => n !== day) })} />{WEEK[day]}</label>)}</fieldset>
+      <h3>Temas, del primero al último</h3>
+      <p className="studonium-planner-help">Cada tema puede ocupar varios días o compartir una sesión con el siguiente.</p>
+      <ol className="studonium-planner-topics">{draft.topics.map((topic, index) => <li key={topic.id}>
+        <label><span>{index + 1}. Nombre del tema</span><input required maxLength={80} value={topic.name} placeholder={`Tema ${index + 1}`} onChange={(e) => setDraft({ ...draft, topics: draft.topics.map((t) => t.id === topic.id ? { ...t, name: e.target.value } : t) })} /></label>
+        <DurationField label={`Tiempo del tema ${index + 1}`} value={topic.minutes} onChange={(minutes) => setDraft({ ...draft, topics: draft.topics.map((t) => t.id === topic.id ? { ...t, minutes } : t) })} />
+        <div className="studonium-planner-topic-tools"><button type="button" disabled={index === 0} aria-label={`Subir tema ${index + 1}`} onClick={() => reorder(index, -1)}>↑</button><button type="button" disabled={index === draft.topics.length - 1} aria-label={`Bajar tema ${index + 1}`} onClick={() => reorder(index, 1)}>↓</button><button type="button" disabled={draft.topics.length === 1} onClick={() => setDraft({ ...draft, topics: draft.topics.filter((t) => t.id !== topic.id) })}>Quitar tema {index + 1}</button></div>
+      </li>)}</ol>
+      <button type="button" className="studonium-planner-secondary" onClick={() => setDraft({ ...draft, topics: [...draft.topics, { id: uid(), name: '', minutes: 60 }] })}>＋ Añadir tema</button>
+      <div className="studonium-planner-total">Total de estudio: <strong>{formatRemaining(total)}</strong></div>
+      <label>Máximo de estudio diario para este plan<select aria-invalid={shortfall} value={draft.dailyMinutes} onChange={(e) => setDraft({ ...draft, dailyMinutes: Number(e.target.value) })}>{Array.from({ length: 30 }, (_, i) => (i + 1) * 10).map((n) => <option key={n} value={n}>{formatDuration(n)}</option>)}</select></label>
+      <p className="studonium-planner-help">Máximo conjunto: 5 h 0 min al día entre todos tus planes. Tus otros planes ya se tienen en cuenta.</p>
+      {shortfall && <div className="studonium-planner-error" role="status"><p>Con este límite caben {formatRemaining(schedule.available)} de {formatRemaining(total)}. Faltan {formatRemaining(schedule.missing)} en {schedule.availableDays} días disponibles.</p>{schedule.minimum !== null ? <button type="button" onClick={() => { setDraft({ ...draft, dailyMinutes: schedule.minimum! }); setError(''); }}>Usar mínimo diario: {formatDuration(schedule.minimum)}</button> : <p>No cabe ni con 5 h 0 min al día. Reduce el tiempo de los temas o amplía los días disponibles.</p>}</div>}
+      <div className="studonium-planner-actions"><button type="button" className="studonium-planner-secondary" onClick={() => setEditing(false)}>Cancelar</button><button type="submit" className="studonium-planner-primary" disabled={Boolean(state.error)}>Previsualizar reparto</button></div>
+    </form>}
+
+    {editing && preview && <section className="studonium-planner-card" aria-labelledby="planner-preview-title"><h2 id="planner-preview-title">Así quedaría tu plan</h2><p>{draft.name} · {formatRemaining(total)} · {schedule.days.length} días de estudio</p><p className="studonium-planner-help">Objetivos sin hora; elige cuándo cumplirlos desde Focus.</p><ol className="studonium-planner-preview">{schedule.days.map((day, index) => { const offset = schedule.days.slice(0, index).reduce((sum, d) => sum + d.minutes * MINUTE, 0); return <li key={day.date}><strong>{dateLabel(day.date)} · {formatDuration(day.minutes)}</strong><span>{topicsForRange(draft, offset, day.minutes * MINUTE).join(' → ')}</span></li>; })}</ol><div className="studonium-planner-actions"><button type="button" className="studonium-planner-secondary" onClick={() => setPreview(false)}>Volver a editar</button><button type="button" className="studonium-planner-primary" onClick={save}>Añadir a mi agenda</button></div></section>}
+
+    {!state.data.plans.length && !editing && <div className="studonium-planner-card"><h2>Tu próximo examen, con un poco más de calma</h2><p>Añade los temas y el tiempo que necesitas. Nosotros repartimos; tú decides a qué hora estudiar.</p></div>}
+    <div className="studonium-planner-saved">{state.data.plans.map((plan) => {
+      const done = credited(state.data, plan.id);
+      const pendingToday = dayPending(state.data, plan, today);
+      return <article key={plan.id} className="studonium-planner-card"><span className="studonium-plan-badge">{done >= planTotal(plan) ? 'COMPLETADO ✓' : `EXAMEN · ${dateLabel(plan.examDate)}`}</span><h2>{plan.name}</h2><p>{formatDuration(Math.floor(done / MINUTE))} estudiado de {formatRemaining(planTotal(plan))}</p><progress value={done} max={planTotal(plan)} aria-label={`Progreso de ${plan.name}`} /><ol className="studonium-planner-topic-progress">{topicProgress(plan, done).map((topic) => <li key={topic.id}>{topic.name}<span>{formatDuration(Math.floor(topic.doneMs / MINUTE))} / {formatDuration(topic.minutes)}</span></li>)}</ol><label>Límite diario al reorganizar<select value={limits[plan.id] ?? plan.dailyMinutes} onChange={(e) => setLimits({ ...limits, [plan.id]: Number(e.target.value) })}>{Array.from({ length: 30 }, (_, i) => (i + 1) * 10).map((value) => <option key={value} value={value}>{formatDuration(value)}</option>)}</select></label><div className="studonium-planner-actions">{pendingToday > 0 && <button type="button" className="studonium-planner-primary" onClick={() => onStudy(plan.id)}>Estudiar hoy · {formatRemaining(pendingToday)}</button>}{done < planTotal(plan) && <button type="button" className="studonium-planner-secondary" onClick={() => reorganize(plan.id)}>Reorganizar pendientes desde hoy</button>}</div></article>;
+    })}</div>
+    <p className="studonium-planner-help">Todo se guarda en este navegador. Las sesiones de Focus duran de 30 min a 2 h 0 min; puedes repartir cada objetivo diario en varias sesiones.</p>
+  </section>;
+}

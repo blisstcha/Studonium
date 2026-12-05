@@ -73,7 +73,7 @@ export default function ReminderPicker({
           <option value="none">Sin recordatorio</option>
           <option value="900">15 minutos antes</option>
           <option value="1800">30 minutos antes</option>
-          <option value="3600">1 hora antes</option>
+          <option value="3600">1 h 0 min antes</option>
           <option value="custom">Personalizado</option>
         </select>
       </label>

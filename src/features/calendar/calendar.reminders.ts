@@ -34,7 +34,7 @@ export function formatReminder(seconds: number | null | undefined): string {
 
   if (days) parts.push(`${days} d`);
   if (hours) parts.push(`${hours} h`);
-  if (minutes) parts.push(`${minutes} min`);
+  if (hours || minutes) parts.push(`${minutes} min`);
   if (rest) parts.push(`${rest} s`);
 
   return `${parts.join(' ')} antes`;

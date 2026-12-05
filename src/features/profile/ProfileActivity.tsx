@@ -1,3 +1,6 @@
+import { usePlanner } from '../planner/planner.storage';
+import { studyBuckets } from './study.statistics';
+import { MINUTE } from '../planner/planner.engine';
 import { useEffect, useState } from 'react';
 import { formatStudyMinutes, localDayKey, readStudySessions, saveSessionReview } from './activity.storage';
 import type { StudySession } from './activity.storage';
@@ -6,6 +9,8 @@ import FramedAvatar from '../frames/FramedAvatar';
 
 export default function ProfileActivity({ profile, onOpenFocus, frameId }: { profile: LocalProfile; onOpenFocus: () => void; frameId: string | null }) {
   const [activity, setActivity] = useState(readStudySessions);
+  const planner = usePlanner();
+  const buckets = studyBuckets(activity.sessions, planner.data.runs);
   const [now, setNow] = useState(() => new Date());
   const [actionMessage, setActionMessage] = useState('');
   const [actionError, setActionError] = useState('');
@@ -27,11 +32,11 @@ export default function ProfileActivity({ profile, onOpenFocus, frameId }: { pro
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + index, 12);
     const key = localDayKey(date);
-    const minutes = activity.sessions.filter((session) => localDayKey(new Date(session.completedAt)) === key).reduce((sum, session) => sum + session.minutes, 0);
+    const minutes = (buckets.get(key) ?? 0) / MINUTE;
     return { date, key, minutes };
   });
   const weekMinutes = days.reduce((sum, day) => sum + day.minutes, 0);
-  const totalMinutes = activity.sessions.reduce((sum, session) => sum + session.minutes, 0);
+  const totalMinutes = [...buckets.values()].reduce((sum, ms) => sum + ms, 0) / MINUTE;
   const todayMinutes = days[6].minutes;
   const maxMinutes = Math.max(60, ...days.map((day) => day.minutes));
   const sorted = [...activity.sessions].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
@@ -52,28 +57,29 @@ export default function ProfileActivity({ profile, onOpenFocus, frameId }: { pro
   return (
     <div className="studonium-profile-activity">
       <div className="studonium-profile-stats" aria-label="Resumen de estudio">
-        <article aria-label="Estudiado hoy"><span>✧</span><strong>{formatStudyMinutes(todayMinutes)}</strong><p>Estudiado hoy</p></article>
-        <article aria-label="Tiempo acumulado"><span>◷</span><strong>{formatStudyMinutes(totalMinutes)}</strong><p>Tiempo acumulado</p></article>
+        <article aria-label="Estudiado hoy"><span>✧</span><strong>{formatStudyMinutes(Math.floor(todayMinutes))}</strong><p>Estudiado hoy</p></article>
+        <article aria-label="Tiempo acumulado"><span>◷</span><strong>{formatStudyMinutes(Math.floor(totalMinutes))}</strong><p>Tiempo acumulado</p></article>
         <article aria-label="Sesiones completadas"><span>✓</span><strong>{activity.sessions.length}</strong><p>Sesiones completadas</p></article>
       </div>
 
+      {planner.error && <p className="studonium-profile-error" role="alert">{planner.error}</p>}
       {activity.error && <p className="studonium-profile-error" role="alert">{activity.error}</p>}
 
       <div className="studonium-profile-activity-grid">
         <section className="studonium-profile-card" aria-labelledby="profile-week-title">
           <p className="studonium-profile-eyebrow">CADA RATITO CUENTA</p>
-          <div className="studonium-profile-section-heading"><h2 id="profile-week-title">Tu semana en calma</h2><span>{formatStudyMinutes(weekMinutes)}</span></div>
+          <div className="studonium-profile-section-heading"><h2 id="profile-week-title">Tu semana en calma</h2><span>{formatStudyMinutes(Math.floor(weekMinutes))}</span></div>
           <p className="studonium-profile-muted">Tus últimos siete días de concentración.</p>
           <ul className="studonium-profile-week">
             {days.map((day) => (
-              <li key={day.key} aria-label={`${new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' }).format(day.date)}: ${formatStudyMinutes(day.minutes)}`}>
-                <span className="studonium-profile-bar-value">{day.minutes || '—'}</span>
+              <li key={day.key} aria-label={`${new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' }).format(day.date)}: ${formatStudyMinutes(Math.floor(day.minutes))}`}>
+                <span className="studonium-profile-bar-value">{day.minutes >= 1 ? formatStudyMinutes(Math.floor(day.minutes)) : '—'}</span>
                 <div className="studonium-profile-bar-track" aria-hidden="true"><span style={{ height: `${Math.max(4, day.minutes / maxMinutes * 100)}%` }} className={day.key === localDayKey(now) ? 'is-today' : ''} /></div>
                 <span className="studonium-profile-day-label">{new Intl.DateTimeFormat('es-ES', { weekday: 'short' }).format(day.date)}</span>
               </li>
             ))}
           </ul>
-          <p className="studonium-profile-chart-note">Tiempo en minutos · Solo sesiones completadas</p>
+          <p className="studonium-profile-chart-note">Tiempo efectivo · Incluye el estudio de sesiones a medias</p>
         </section>
 
         <section className="studonium-profile-card" aria-labelledby="profile-activity-title">

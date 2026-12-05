@@ -1,0 +1,84 @@
+import type { ExamPlan, PlannerData, PlanDay, StudySlice } from './planner.types';
+
+export const MINUTE = 60_000;
+export const DAY_LIMIT = 300;
+export function dayKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+export function validDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '1900-01-01' || value > '2100-12-31') return false;
+  const date = new Date(`${value}T12:00:00`);
+  return Number.isFinite(date.getTime()) && dayKey(date) === value;
+}
+export function planTotal(plan: ExamPlan): number { return plan.topics.reduce((sum, topic) => sum + topic.minutes, 0) * MINUTE; }
+export function credited(data: PlannerData, planId: string, date?: string): number {
+  return data.runs.filter((run) => run.planId === planId).reduce((sum, run) => sum + run.days.filter((day) => !date || day.date === date).reduce((n, day) => n + day.creditedMs, 0), 0);
+}
+export function dayPending(data: PlannerData, plan: ExamPlan, date: string): number {
+  const target = plan.days.find((day) => day.date === date && !day.archived);
+  return Math.max(0, Math.min((target?.minutes ?? 0) * MINUTE - credited(data, plan.id, date), planTotal(plan) - credited(data, plan.id)));
+}
+export function topicProgress(plan: ExamPlan, elapsedMs: number) {
+  let remaining = elapsedMs;
+  return plan.topics.map((topic) => {
+    const doneMs = Math.min(topic.minutes * MINUTE, Math.max(0, remaining));
+    remaining -= doneMs;
+    return { ...topic, doneMs };
+  });
+}
+export function topicsForRange(plan: ExamPlan, offsetMs: number, durationMs: number): string[] {
+  let cursor = 0;
+  return plan.topics.flatMap((topic, index) => {
+    const end = cursor + topic.minutes * MINUTE;
+    const overlap = Math.min(end, offsetMs + durationMs) - Math.max(cursor, offsetMs);
+    cursor = end;
+    return overlap > 0 ? [`${index + 1}. ${topic.name}`] : [];
+  });
+}
+
+export function buildSchedule(data: PlannerData, plan: ExamPlan, from = plan.startDate, reorganize = false) {
+  const required = Math.max(0, planTotal(plan) - (reorganize ? credited(data, plan.id) : 0));
+  const dates: string[] = [];
+  const cursor = new Date(`${from}T12:00:00`);
+  for (let count = 0; validDay(dayKey(cursor)) && dayKey(cursor) < plan.examDate && count < 36600; count++) {
+    if (plan.weekdays.includes(cursor.getDay())) dates.push(dayKey(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  const existing = dates.map((date) => reorganize ? credited(data, plan.id, date) : 0);
+  const capacities = dates.map((date, index) => {
+    const others = data.plans.filter((item) => item.id !== plan.id).reduce((sum, item) => sum + item.days.filter((day) => day.date === date && !day.archived).reduce((n, day) => n + day.minutes * MINUTE, 0), 0);
+    return Math.max(0, DAY_LIMIT * MINUTE - others - existing[index]);
+  });
+  function capacity(limit: number) { return capacities.reduce((sum, cap, index) => sum + Math.min(cap, Math.max(0, limit * MINUTE - existing[index])), 0); }
+  let minimum = 10;
+  while (minimum <= DAY_LIMIT && capacity(minimum) + 1 < required) minimum += 10;
+  const available = capacity(plan.dailyMinutes);
+  const allocations = dates.map(() => 0);
+  let remaining = required;
+  if (available + 1 >= required) {
+    while (remaining > 0.01) {
+      let advanced = false;
+      for (let index = 0; index < dates.length && remaining > 0.01; index++) {
+        const room = Math.min(capacities[index], Math.max(0, plan.dailyMinutes * MINUTE - existing[index])) - allocations[index];
+        const add = Math.min(10 * MINUTE, room, remaining);
+        if (add > 0.01) { allocations[index] += add; remaining -= add; advanced = true; }
+      }
+      if (!advanced) break;
+    }
+  }
+  const days: PlanDay[] = dates.flatMap((date, index) => allocations[index] + existing[index] > 0 ? [{ date, minutes: (allocations[index] + existing[index]) / MINUTE }] : []);
+  return { days, required, available, missing: Math.max(0, required - available), minimum: minimum <= DAY_LIMIT ? minimum : null, availableDays: dates.length };
+}
+
+export function splitStudyTime(endTime: number, ms: number): StudySlice[] {
+  let start = endTime - ms;
+  const slices: StudySlice[] = [];
+  while (start < endTime) {
+    const date = new Date(start);
+    const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+    const end = Math.min(next, endTime);
+    slices.push({ date: dayKey(date), ms: end - start });
+    start = end;
+  }
+  return slices;
+}
