@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import type { LocalProfile } from './profile.storage';
 import { prepareProfileImage } from './profile.images';
 import ProfileActivity from './ProfileActivity';
+import ProfileLevel from './ProfileLevel';
 import FramedAvatar from '../frames/FramedAvatar';
 import FramesInventory from '../frames/FramesInventory';
 import type { WalletController } from '../shop/useWallet';
@@ -101,6 +102,7 @@ export default function Profile({ profile, storageWarning, onSave, onOpenFocus, 
           <h2 className="studonium-profile-display-name">{profile.displayName}</h2>
           <p className="studonium-profile-username">@{profile.username}</p>
           {profile.bio && <p className="studonium-profile-bio">{profile.bio}</p>}
+          <ProfileLevel />
           <div className="studonium-profile-image-actions">
             <button type="button" disabled={disabled} onClick={() => avatarInput.current?.click()}>{uploading === 'avatar' ? 'Preparando foto…' : 'Elegir foto'}</button>
             {profile.avatar && <button type="button" disabled={disabled} onClick={() => save({ ...profile, avatar: null }, 'Foto retirada.')}>Quitar foto</button>}
