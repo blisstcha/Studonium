@@ -52,5 +52,53 @@
 .studonium-focus .studonium-focus-time { font-size: clamp(25px, 3vw, 43px); letter-spacing: -1px; line-height: 1.4; }
 .studonium-profile-bar-value { max-width: 100%; min-height: 25px; font-size: 8px; text-align: center; line-height: 1.4; overflow-wrap: anywhere; }
 .studonium-planner-saved .studonium-planner-actions { margin-top: 16px; }
+.studonium-daily-control { min-width: 0; margin: 12px 0; padding: 18px; border: 1px solid #e3d2ee; border-radius: 17px; background: #fcf7ff; }
+.studonium-daily-control legend { padding: 0 7px; color: #9471a5; font-size: 12px; font-weight: 650; }
+.studonium-daily-control-parts { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+.studonium-daily-control-part { display: flex; align-items: center; gap: 9px; }
+.studonium-daily-pill { display: grid; grid-template-columns: 39px minmax(44px, 1fr) 39px; align-items: stretch; min-height: 53px; overflow: hidden; border: 1px solid #d5b9e5; border-radius: 30px; background: #fffaff; box-shadow: 0 3px 8px #9268a208; }
+.studonium-daily-pill button { display: grid; place-items: center; min-height: 53px; padding: 0; border: 0; background: #f0e2f8; color: #a078b7; font-size: 30px; line-height: 1; }
+.studonium-daily-pill button:hover:not(:disabled) { background: #e6d1f1; color: #85529f; }
+.studonium-daily-pill > span { display: grid; place-items: center; min-width: 44px; padding: 4px 8px; border-left: 1px solid #eadcf2; border-right: 1px solid #eadcf2; color: #875b9f; font-size: 27px; font-weight: 650; font-variant-numeric: tabular-nums; outline-offset: -3px; }
+.studonium-daily-pill > span:focus-visible { outline: 3px solid #b28bca; border-radius: 5px; }
+.studonium-daily-unit { color: #a285ae; font-size: 17px; }
+.studonium-daily-control .studonium-daily-bounds { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 0; color: #b19bbd; font-size: 10px; }
+.studonium-daily-control.is-invalid { border-color: #d78da2; background: #fff3f6; }
+.studonium-daily-control.is-invalid .studonium-daily-pill { border-color: #d78da2; }
+.studonium-daily-control.is-invalid .studonium-daily-pill > span { color: #b2607c; }
+.studonium-start-date { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.studonium-start-date > span { color: #9675a3; font-size: 12px; }
+.studonium-start-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 45px; width: 100%; padding: 11px 13px; border: 1px solid #ddcce7; border-radius: 11px; background: #fffaff; color: #90719e; font: inherit; font-size: 13px; text-align: left; }
+.studonium-start-date-trigger > span:first-child::first-letter { text-transform: uppercase; }
+.studonium-start-date-trigger > span:last-child { color: #b39ac1; font-size: 20px; }
+.studonium-start-date-dialog { width: min(390px, calc(100% - 24px)); max-height: calc(100dvh - 30px); padding: 22px; margin: auto; overflow-y: auto; border: 1px solid #d8bfe6; border-radius: 23px; background: #fffaf7; color: #9272a2; box-shadow: 0 20px 70px #56336b33; }
+.studonium-start-date-dialog::backdrop { background: #3e285266; backdrop-filter: blur(3px); }
+.studonium-start-date-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.studonium-start-date-heading h2 { margin: 0; color: #866197; font-size: 20px; }
+.studonium-start-date-heading > button { display: grid; place-items: center; flex-shrink: 0; width: 34px; min-height: 34px; padding: 0; border: 0; border-radius: 50%; background: #f0e4f6; color: #9c7bab; font-size: 23px; }
+.studonium-start-date-dialog > p { margin: 12px 0 17px; color: #a28bae; font-size: 11px; line-height: 1.8; }
+.studonium-start-date-month { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.studonium-start-date-month strong { color: #9b79ad; font-size: 14px; }
+.studonium-start-date-month strong::first-letter { text-transform: uppercase; }
+.studonium-start-date-month button { width: 35px; min-height: 35px; padding: 0; border: 1px solid #e5d6ec; border-radius: 11px; background: #f7effb; color: #a584b5; font-size: 25px; }
+.studonium-start-date-week, .studonium-start-date-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.studonium-start-date-week { margin-bottom: 8px; color: #af96bb; font-size: 10px; text-align: center; }
+.studonium-start-date-days button { min-width: 0; min-height: 38px; padding: 5px 0; border: 1px solid #eee4f3; border-radius: 10px; background: #fffaff; color: #9470a8; font-size: 12px; }
+.studonium-start-date-days button:disabled { background: #f4f0f3; color: #c2b9c9; opacity: .6; text-decoration: line-through; cursor: not-allowed; }
+.studonium-start-date-days button.is-outside:not(:disabled) { color: #bba8c7; }
+.studonium-start-date-days button[aria-pressed="true"]:not(:disabled) { border-color: #b58ecb; background: #ead9f5; color: #9163aa; font-weight: 750; }
+.studonium-start-date-days button[aria-current="date"] { box-shadow: inset 0 0 0 1px #bc9ad0; }
+.studonium-start-date-days button:hover:not(:disabled) { background: #eee0f7; border-color: #b690cd; }
+.studonium-start-date-today { width: 100%; min-height: 43px; margin-top: 17px; padding: 10px; border: 0; border-radius: 12px; background: #eaddf4; color: #9975ad; font-size: 12px; font-weight: 700; }
+.studonium-exam-plan-cta { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 82px; margin: 0 0 24px; padding: 17px 22px; border: 1px solid #d9b469; border-radius: 19px; background: linear-gradient(115deg, #fff4d4 0%, #f6dfa3 38%, #fcebc1 72%, #f0d28e 100%); color: #946b2b; box-shadow: 0 5px 0 #d9b76b55, 0 9px 24px #c79e4a12, inset 0 1px 0 #fffaf0; text-align: left; transition: transform 160ms ease, box-shadow 160ms ease; }
+.studonium-exam-plan-cta:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #d9b76b55, 0 12px 28px #c79e4a22, inset 0 1px 0 #fffaf0; }
+.studonium-exam-plan-mark { display: grid; place-items: center; flex-shrink: 0; width: 45px; height: 45px; border: 1px solid #e2bf76; border-radius: 14px; background: #fff8e4; color: #c19a49; box-shadow: 0 3px 0 #d9b86c44; font-size: 29px; }
+.studonium-exam-plan-copy { display: grid; gap: 5px; }
+.studonium-exam-plan-copy strong { color: #967031; font-size: 15px; font-weight: 750; line-height: 1.5; }
+.studonium-exam-plan-copy small { color: #b18c4f; font-size: 11px; line-height: 1.6; }
+.studonium-exam-plan-arrow { flex-shrink: 0; width: 23px; height: 23px; margin-left: auto; color: #b58c40; }
+@media (max-width: 700px) { .studonium-exam-plan-cta { padding: 16px; gap: 12px; } .studonium-exam-plan-copy strong { font-size: 13px; } .studonium-exam-plan-copy small { font-size: 10px; } .studonium-exam-plan-mark { width: 38px; height: 42px; } .studonium-daily-control { padding: 13px; } .studonium-daily-control-parts { gap: 11px; } .studonium-daily-control-part { gap: 5px; } .studonium-daily-pill { grid-template-columns: 31px minmax(35px, 1fr) 31px; min-height: 47px; } .studonium-daily-pill button { min-height: 47px; } .studonium-daily-pill > span { min-width: 35px; padding: 4px; font-size: 24px; } .studonium-daily-unit { font-size: 13px; } .studonium-start-date-dialog { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .studonium-exam-plan-cta { transition: none; } .studonium-exam-plan-cta:hover { transform: none; } }
+@media (max-width: 360px) { .studonium-daily-control { padding-inline: 8px; } .studonium-daily-control-parts { gap: 6px; } .studonium-daily-control-part { gap: 4px; } .studonium-daily-pill { grid-template-columns: 26px 30px 26px; } .studonium-daily-pill > span { min-width: 30px; } .studonium-daily-unit { font-size: 12px; } }
 @media (max-width: 900px) { .nav-plan-link { margin: 0; padding: 8px 3px; justify-content: center; border: 0; } .nav-plan-link span:last-child { display: none; } }
 @media (max-width: 700px) { .studonium-planner-row { grid-template-columns: 1fr; } .studonium-planner-card { padding: 20px; } .studonium-planner input, .studonium-planner select { font-size: 16px; } .nav-plan-link { display: none; } .studonium-focus .studonium-focus-time { font-size: clamp(26px, 7vw, 40px); } }

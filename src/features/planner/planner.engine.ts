@@ -10,6 +10,9 @@ export function validDay(value: unknown): value is string {
   const date = new Date(`${value}T12:00:00`);
   return Number.isFinite(date.getTime()) && dayKey(date) === value;
 }
+export function validStartDate(value: unknown, today = dayKey(new Date())): value is string {
+  return validDay(value) && value >= today;
+}
 export function planTotal(plan: ExamPlan): number { return plan.topics.reduce((sum, topic) => sum + topic.minutes, 0) * MINUTE; }
 export function credited(data: PlannerData, planId: string, date?: string): number {
   return data.runs.filter((run) => run.planId === planId).reduce((sum, run) => sum + run.days.filter((day) => !date || day.date === date).reduce((n, day) => n + day.creditedMs, 0), 0);

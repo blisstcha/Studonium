@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSchedule, MINUTE, topicsForRange, splitStudyTime, validDay } from '../src/features/planner/planner.engine.ts';
+import { buildSchedule, MINUTE, topicsForRange, splitStudyTime, validDay, validStartDate } from '../src/features/planner/planner.engine.ts';
 import { formatDuration } from '../src/shared/duration.ts';
 
 process.env.TZ = 'Europe/Madrid';
@@ -65,4 +65,12 @@ test('duraciones legibles a partir de una hora', () => {
   assert.equal(formatDuration(90), '1 h 30 min');
   assert.equal(formatDuration(120), '2 h 0 min');
   assert.equal(formatDuration(300), '5 h 0 min');
+});
+
+test('inicio: bloquea fechas anteriores al día de creación, permite hoy y futuro', () => {
+  assert.equal(validStartDate('2026-12-04', '2026-12-05'), false);
+  assert.equal(validStartDate('2026-12-05', '2026-12-05'), true);
+  assert.equal(validStartDate('2026-12-06', '2026-12-05'), true);
+  assert.equal(validStartDate('2026-02-30', '2026-02-01'), false);
+  assert.equal(validStartDate('2026-12-05', '2026-12-06'), false);
 });

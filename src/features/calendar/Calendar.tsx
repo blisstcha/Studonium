@@ -203,7 +203,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
         </button>
       </header>
 
-      <button type="button" className="studonium-calendar-add-day" onClick={onOpenPlanner}>✧ Plan personalizado para examen · Crear o ver mis planes</button>
+      <button type="button" className="studonium-exam-plan-cta" onClick={onOpenPlanner}><span className="studonium-exam-plan-mark" aria-hidden="true">✦</span><span className="studonium-exam-plan-copy"><strong>Plan personalizado para examen</strong><small>Crea tu plan o consulta tus objetivos</small></span><svg className="studonium-exam-plan-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg></button>
       {planner.error && <p className="studonium-planner-error" role="alert">{planner.error}</p>}
       {message && (
         <p className="studonium-calendar-message" role="status">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { buildSchedule, credited, dayPending, planTotal, validDay } from './planner.engine';
+import { buildSchedule, credited, dayPending, planTotal, validDay, validStartDate } from './planner.engine';
 import type { ExamPlan, FocusRun, PlannerData, PlannerState, StudySlice } from './planner.types';
 
 const KEY = 'studonium.planner.v1';
@@ -52,6 +52,7 @@ export function usePlanner() {
 }
 export function saveExamPlan(plan: ExamPlan) {
   mutate((data) => {
+    if (!validStartDate(plan.startDate)) throw new Error('No puedes crear un plan que empiece antes de hoy. Elige hoy o un día posterior.');
     if (data.plans.some((p) => p.id === plan.id)) throw new Error('Este plan ya está guardado.');
     const schedule = buildSchedule(data, plan);
     const next = { ...plan, days: schedule.days };
