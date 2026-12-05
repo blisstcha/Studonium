@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { formatCountdown } from './focus.timer';
 import { useTrackedFocus } from './useTrackedFocus';
+import FocusPlanet, { FOCUS_PLANET_STAGES, getFocusPlanetStage } from './FocusPlanet';
 import type { StudySession } from '../profile/activity.storage';
 import type { PlannerState } from '../planner/planner.types';
 import { credited, dayKey, dayPending, MINUTE, topicsForRange } from '../planner/planner.engine';
@@ -33,6 +34,7 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
   useEffect(() => onBusyChange(locked), [locked, onBusyChange]);
   const displayMs = timer.phase === 'ready' ? minutes * MINUTE : timer.remainingMs;
   const progress = Math.min(100, Math.max(0, (1 - timer.remainingMs / timer.durationMs) * 100));
+  const planetStage = getFocusPlanetStage(progress);
   const studiedMinutes = Math.floor((timer.durationMs - timer.remainingMs) / MINUTE);
   const circumference = 2 * Math.PI * 120;
   const today = dayKey(new Date());
@@ -74,14 +76,15 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
                 strokeDasharray={circumference}
                 strokeDashoffset={circumference * (1 - progress / 100)} />
             </svg>
-            <div className="studonium-focus-time-content">
-              <span className="studonium-focus-flower" aria-hidden="true">✳</span>
-              <span className="studonium-focus-time" role="timer" aria-label="Tiempo restante" aria-live="off">
-                {formatCountdown(displayMs)}
-              </span>
-              <span className="studonium-focus-time-label">{timer.phase === 'completed' ? 'un pequeño gran logro' : 'tiempo para tus metas'}</span>
-            </div>
+            <FocusPlanet stage={planetStage} />
             <span className="studonium-focus-spark spark-right" aria-hidden="true">✧</span>
+          </div>
+
+          <div className="studonium-focus-countdown">
+            <span className="studonium-focus-time" role="timer" aria-label="Tiempo restante" aria-live="off">
+              {formatCountdown(displayMs)}
+            </span>
+            <span className="studonium-focus-time-label" aria-live="polite">Etapa {planetStage + 1} de 3 · {FOCUS_PLANET_STAGES[planetStage].label}</span>
           </div>
 
           <p className="studonium-focus-encouragement" role="status">{labels[timer.phase]}</p>

@@ -18,10 +18,14 @@
 .studonium-focus-ring circle { fill: none; stroke-width: 9px; }
 .studonium-focus-ring-track { stroke: #dfd1eb; }
 .studonium-focus-ring-progress { stroke: #9771bb; stroke-linecap: round; }
-.studonium-focus-time-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.studonium-focus-flower { color: #bc93b6; font-size: 45px; line-height: 1; margin-bottom: 9px; }
-.studonium-focus-time { max-width: 85%; overflow-wrap: anywhere; font-size: clamp(34px, 4.8vw, 64px); font-weight: 750; line-height: 1.2; letter-spacing: -2px; font-variant-numeric: tabular-nums; color: #5c416e; }
-.studonium-focus-time-label { color: #927a9f; font-size: 10px; }
+.studonium-focus-planet { position: absolute; inset: 10%; pointer-events: none; }
+.studonium-focus-planet img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 350ms ease; }
+.studonium-focus-planet img:first-child { transform: scale(.72); }
+.studonium-focus-planet img:nth-child(2) { transform: scale(.88); }
+.studonium-focus-planet img.is-visible { opacity: 1; }
+.studonium-focus-countdown { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 4px auto 16px; }
+.studonium-focus-time { display: block; max-width: 100%; overflow-wrap: anywhere; font-size: clamp(28px, 3.8vw, 42px); font-weight: 750; line-height: 1.2; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; color: #5c416e; }
+.studonium-focus-time-label { color: #927a9f; font-size: 10px; line-height: 1.7; }
 .studonium-focus-spark { position: absolute; z-index: 1; padding: 5px; background: #f3eaf9; color: #c6a366; line-height: 1; }
 .studonium-focus-spark.spark-left { top: 20%; left: 2%; font-size: 31px; }
 .studonium-focus-spark.spark-right { bottom: 16%; right: 4%; font-size: 35px; color: #bd8fa7; }
@@ -61,16 +65,17 @@
   .studonium-focus-layout { grid-template-columns: minmax(0, 1fr); }
   .studonium-focus-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .studonium-focus-sticker { display: none; }
-  .studonium-focus-time { font-size: 60px; }
+  .studonium-focus-time { font-size: 40px; }
 }
 @media (max-width: 700px) {
   .studonium-focus { padding-top: 25px; }
   .studonium-focus-heading > div > p:last-child { font-size: 12px; }
   .studonium-focus-side { grid-template-columns: 1fr; }
   .studonium-focus-clock-card { padding: 19px 15px; }
-  .studonium-focus-time { font-size: clamp(37px, 12vw, 60px); }
+  .studonium-focus-time { font-size: clamp(26px, 7vw, 40px); }
   .studonium-focus-settings, .studonium-focus-rewards { padding: 23px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .studonium-focus-primary { transition: none; }
+  .studonium-focus-planet img { transition: none; }
 }
