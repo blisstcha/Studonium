@@ -38,3 +38,8 @@
   .studonium-level-heading h3 { font-size: 17px; }
   .studonium-level-details > p { font-size: 9px; }
 }
+
+.studonium-profile-name-row { display: flex; align-items: center; flex-wrap: wrap; column-gap: 11px; row-gap: 7px; }
+.studonium-profile-name-row .studonium-profile-display-name { min-width: 0; max-width: 100%; }
+.studonium-profile-name-level { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 5px 9px; border: 1px solid #d5b875; border-radius: 20px; background: linear-gradient(115deg, #f3e5fb, #fff0cb); color: #704689; box-shadow: inset 0 1px 0 #ffffffb3; font-size: 11px; font-weight: 750; line-height: 1.4; white-space: nowrap; }
+.studonium-profile-name-level > span { color: #b48a3c; }

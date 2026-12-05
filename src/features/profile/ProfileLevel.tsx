@@ -2,7 +2,7 @@ import { useId } from 'react';
 import './profile.level.css';
 
 // Visual de prueba. El progreso real y las reglas de experiencia se añadirán después.
-const PREVIEW_LEVEL = 50;
+export const PREVIEW_LEVEL = 50;
 const MAX_LEVEL = 50;
 
 export default function ProfileLevel() {

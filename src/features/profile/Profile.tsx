@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import type { LocalProfile } from './profile.storage';
 import { prepareProfileImage } from './profile.images';
 import ProfileActivity from './ProfileActivity';
-import ProfileLevel from './ProfileLevel';
+import ProfileLevel, { PREVIEW_LEVEL } from './ProfileLevel';
 import FramedAvatar from '../frames/FramedAvatar';
 import FramesInventory from '../frames/FramesInventory';
 import type { WalletController } from '../shop/useWallet';
@@ -99,7 +99,10 @@ export default function Profile({ profile, storageWarning, onSave, onOpenFocus, 
             <button type="button" className="studonium-profile-secondary" disabled={disabled} onClick={openEditor}>Editar perfil ↗</button>
           </div>
 
-          <h2 className="studonium-profile-display-name">{profile.displayName}</h2>
+          <div className="studonium-profile-name-row">
+            <h2 className="studonium-profile-display-name">{profile.displayName}</h2>
+            <span className="studonium-profile-name-level" title="Nivel máximo"><span aria-hidden="true">✦</span> Nivel {PREVIEW_LEVEL}</span>
+          </div>
           <p className="studonium-profile-username">@{profile.username}</p>
           {profile.bio && <p className="studonium-profile-bio">{profile.bio}</p>}
           <ProfileLevel />
