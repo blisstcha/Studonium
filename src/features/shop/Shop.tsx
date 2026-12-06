@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { COIN_PACKAGES, formatCoins, formatPrice } from './shop.catalog';
+import { COIN_PACKAGES, formatCoins, formatPrice, SHOP_CATEGORIES } from './shop.catalog';
 import type { ShopCategory } from './shop.catalog';
 import FrameStore from '../frames/FrameStore';
+import PlanetStore from '../planets/PlanetStore';
 import type { LocalProfile } from '../profile/profile.storage';
 import type { WalletController } from './useWallet';
 import './shop.css';
@@ -13,6 +14,7 @@ interface ShopProps {
   wallet: WalletController;
   profile: LocalProfile;
   onOpenInventory: () => void;
+  onOpenFocus: () => void;
 }
 
 function PackageNotice({ coins, onClose }: { coins: number; onClose: () => void }) {
@@ -36,14 +38,15 @@ function PackageNotice({ coins, onClose }: { coins: number; onClose: () => void 
   );
 }
 
-export default function Shop({ category, onCategoryChange, wallet, profile, onOpenInventory }: ShopProps) {
+export default function Shop({ category, onCategoryChange, wallet, profile, onOpenInventory, onOpenFocus }: ShopProps) {
   const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>) {
     let next: ShopCategory;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = category === 'coins' ? 'frames' : 'coins';
-    else if (event.key === 'Home') next = 'coins';
-    else if (event.key === 'End') next = 'frames';
+    const index = SHOP_CATEGORIES.findIndex((item) => item.id === category);
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = SHOP_CATEGORIES[(index + (event.key === 'ArrowRight' ? 1 : -1) + SHOP_CATEGORIES.length) % SHOP_CATEGORIES.length].id;
+    else if (event.key === 'Home') next = SHOP_CATEGORIES[0].id;
+    else if (event.key === 'End') next = SHOP_CATEGORIES[SHOP_CATEGORIES.length - 1].id;
     else return;
     event.preventDefault();
     onCategoryChange(next);
@@ -60,8 +63,7 @@ export default function Shop({ category, onCategoryChange, wallet, profile, onOp
       {wallet.error && <p className="studonium-shop-error" role="alert">{wallet.error}</p>}
 
       <div className="studonium-shop-tabs" role="tablist" aria-label="Categorías de la tienda">
-        <button id="shop-tab-coins" type="button" role="tab" aria-selected={category === 'coins'} aria-controls="shop-panel" tabIndex={category === 'coins' ? 0 : -1} onClick={() => onCategoryChange('coins')} onKeyDown={handleTabKey}>Monedas</button>
-        <button id="shop-tab-frames" type="button" role="tab" aria-selected={category === 'frames'} aria-controls="shop-panel" tabIndex={category === 'frames' ? 0 : -1} onClick={() => onCategoryChange('frames')} onKeyDown={handleTabKey}>Marcos</button>
+        {SHOP_CATEGORIES.map((item) => <button key={item.id} id={`shop-tab-${item.id}`} type="button" role="tab" aria-selected={category === item.id} aria-controls="shop-panel" tabIndex={category === item.id ? 0 : -1} onClick={() => onCategoryChange(item.id)} onKeyDown={handleTabKey}>{item.label}</button>)}
       </div>
 
       <section id="shop-panel" role="tabpanel" aria-labelledby={`shop-tab-${category}`} tabIndex={0} className="studonium-shop-panel">
@@ -81,10 +83,12 @@ export default function Shop({ category, onCategoryChange, wallet, profile, onOp
                 </article>
               ))}
             </div>
-            <p className="studonium-shop-footnote">Catálogo de muestra. Los 500 de saldo inicial son monedas de ejemplo, sin valor monetario. Las compras aún no están activadas.</p>
+            <p className="studonium-shop-footnote">Catálogo de muestra. Las monedas de prueba no tienen valor monetario. Las compras de monedas con dinero real aún no están activadas.</p>
           </>
-        ) : (
+        ) : category === 'frames' ? (
           <FrameStore wallet={wallet} profile={profile} onOpenInventory={onOpenInventory} />
+        ) : (
+          <PlanetStore wallet={wallet} onOpenFocus={onOpenFocus} />
         )}
       </section>
 

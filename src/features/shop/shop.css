@@ -19,7 +19,7 @@
 .studonium-shop-heading h1 span { color: #bd99c9; }
 .studonium-shop-heading > div > p:last-child { margin: 9px 0 0; color: #897390; font-size: 12px; line-height: 1.8; }
 .studonium-shop-sticker { flex-shrink: 0; padding: 12px 17px; border: 1px dashed #d6bedf; border-radius: 12px; background: #f3e7f9; color: #9a75aa; font-size: 11px; transform: rotate(3deg); }
-.studonium-shop-tabs { display: inline-flex; gap: 6px; margin-bottom: 25px; padding: 5px; border: 1px solid #e5d8eb; border-radius: 15px; background: #f0e8f5; }
+.studonium-shop-tabs { display: inline-flex; max-width: 100%; gap: 6px; margin-bottom: 25px; padding: 5px; border: 1px solid #e5d8eb; border-radius: 15px; background: #f0e8f5; }
 .studonium-shop-tabs button { min-height: 43px; min-width: 115px; padding: 10px 20px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: #987da7; font-size: 12px; font-weight: 700; }
 .studonium-shop-tabs button[aria-selected="true"] { border-color: #e2d3e9; background: #fffcff; color: #79568f; box-shadow: 0 2px 6px #79528b09; }
 .studonium-shop-panel { border-radius: 18px; }
@@ -61,6 +61,8 @@
 @media (max-width: 700px) {
   .studonium-shop { padding-top: 25px; }
   .studonium-shop-sticker { display: none; }
+  .studonium-shop-tabs { display: flex; width: 100%; }
+  .studonium-shop-tabs button { flex: 1; min-width: 0; padding-inline: 8px; font-size: 11px; }
   .studonium-shop-packages { gap: 12px; }
   .studonium-shop-package { padding: 18px 12px; border-radius: 18px; }
   .studonium-shop-package h3 { font-size: 25px; }

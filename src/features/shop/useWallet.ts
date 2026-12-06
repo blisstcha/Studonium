@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { buyFrame, equipFrame, readWallet, WALLET_KEY, writeWallet } from './wallet.storage';
+import { buyFrame, buyPlanet, equipFrame, equipPlanet, readWallet, WALLET_KEY, writeWallet } from './wallet.storage';
+import { DEFAULT_PLANET_ID } from '../planets/planets.catalog';
 
 export function useWallet() {
   const [wallet, setWallet] = useState(readWallet);
@@ -34,9 +35,13 @@ export function useWallet() {
     balance: wallet.data?.balance ?? null,
     ownedFrameIds: wallet.data?.ownedFrameIds ?? [],
     equippedFrameId: wallet.data?.equippedFrameId ?? null,
+    ownedPlanetIds: wallet.data?.ownedPlanetIds ?? [],
+    equippedPlanetId: wallet.data?.equippedPlanetId ?? DEFAULT_PLANET_ID,
     error: wallet.error,
     buyFrame,
     equipFrame,
+    buyPlanet,
+    equipPlanet,
   };
 }
 

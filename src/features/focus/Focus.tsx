@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { FOCUS_MINUTE_STEP, formatCountdown, MAX_FOCUS_MINUTES, MIN_FOCUS_MINUTES } from './focus.timer';
 import { useTrackedFocus } from './useTrackedFocus';
-import FocusPlanet, { FOCUS_PLANET_STAGES, getFocusPlanetStage } from './FocusPlanet';
+import FocusPlanet, { getFocusPlanetStage } from './FocusPlanet';
+import { getPlanet } from '../planets/planets.catalog';
 import type { StudySession } from '../profile/activity.storage';
 import type { PlannerState } from '../planner/planner.types';
 import { credited, dayKey, dayPending, MINUTE, topicsForRange } from '../planner/planner.engine';
@@ -23,8 +24,9 @@ interface FocusProps {
   selectedPlanId: string;
   onSelectPlan: (id: string) => void;
   onBusyChange: (busy: boolean) => void;
+  planetId: string;
 }
-export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange }: FocusProps) {
+export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange, planetId }: FocusProps) {
   const [minutesInput, setMinutesInput] = useState('30');
   const [confirmReset, setConfirmReset] = useState(false);
   const tracked = useTrackedFocus(onSessionCompleted);
@@ -35,6 +37,7 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
   const displayMs = timer.phase === 'ready' ? minutes * MINUTE : timer.remainingMs;
   const progress = Math.min(100, Math.max(0, (1 - timer.remainingMs / timer.durationMs) * 100));
   const planetStage = getFocusPlanetStage(progress);
+  const planet = getPlanet(planetId);
   const studiedMinutes = Math.floor((timer.durationMs - timer.remainingMs) / MINUTE);
   const circumference = 2 * Math.PI * 120;
   const today = dayKey(new Date());
@@ -76,7 +79,7 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
                 strokeDasharray={circumference}
                 strokeDashoffset={circumference * (1 - progress / 100)} />
             </svg>
-            <FocusPlanet stage={planetStage} />
+            <FocusPlanet stage={planetStage} planetId={planet.id} />
             <span className="studonium-focus-spark spark-right" aria-hidden="true">✧</span>
           </div>
 
@@ -84,7 +87,7 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
             <span className="studonium-focus-time" role="timer" aria-label="Tiempo restante" aria-live="off">
               {formatCountdown(displayMs)}
             </span>
-            <span className="studonium-focus-time-label" aria-live="polite">Etapa {planetStage + 1} de 3 · {FOCUS_PLANET_STAGES[planetStage].label}</span>
+            <span className="studonium-focus-time-label" aria-live="polite">{planet.name} · Etapa {planetStage + 1} de 3 · {planet.stages[planetStage].label}</span>
           </div>
 
           <p className="studonium-focus-encouragement" role="status">{labels[timer.phase]}</p>

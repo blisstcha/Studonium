@@ -254,12 +254,12 @@ export default function App() {
           </div>
         </header>
         <CalendarReminders />
-        {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} />}
+        {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} onOpenFocus={openFocus} />}
         {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} />}
         {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => setActivePage('calendar')} />}
         {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} />}
         <div hidden={activePage !== 'focus'}>
-          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} />
+          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} planetId={wallet.equippedPlanetId} />
         </div>
 
         <div hidden={activePage !== 'home'}>
