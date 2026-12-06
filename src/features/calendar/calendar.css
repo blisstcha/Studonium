@@ -1036,78 +1036,6 @@
   color: #8b7b92;
 }
 
-.studonium-reminder-center {
-  margin-top: 20px;
-  border: 1px solid #e5d8ed;
-  border-radius: 15px;
-  background: #fcf8ff;
-}
-
-.studonium-reminder-center summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 12px 16px;
-  border-radius: 15px;
-  color: #795a8d;
-  font-size: 12px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.studonium-reminder-center summary::-webkit-details-marker {
-  display: none;
-}
-
-.studonium-reminder-center summary > span:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 650;
-}
-
-.studonium-reminder-center summary > span:first-child > span {
-  font-size: 20px;
-}
-
-.studonium-reminder-counter {
-  color: #927b9f;
-  font-size: 10px;
-}
-
-.studonium-reminder-center[open] summary {
-  border-bottom: 1px solid #e9deef;
-  border-radius: 15px 15px 0 0;
-}
-
-.studonium-reminder-center summary:focus-visible {
-  outline: 3px solid #8756b4;
-  outline-offset: 3px;
-}
-
-.studonium-reminder-center-body {
-  padding: 16px;
-}
-
-.studonium-reminder-explanation,
-.studonium-reminder-permission,
-.studonium-reminder-live {
-  margin: 0 0 13px;
-  color: #86718f;
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-.studonium-reminder-permission {
-  margin-top: 12px;
-}
-
-.studonium-reminder-live {
-  margin: 15px 0 0;
-}
-
 .studonium-reminder-notices {
   display: grid;
   gap: 10px;
@@ -1174,3 +1102,8 @@
     min-height: 44px;
   }
 }
+
+.studonium-reminder-alerts { margin-top: 18px; padding: 14px; border: 1px solid #e8d5ad; border-radius: 16px; background: #fff6e2; }
+.studonium-reminder-announcement { margin: 0 0 10px; color: #9a7a45; font-size: 11px; font-weight: 650; }
+.studonium-reminder-alerts .studonium-reminder-notices { margin: 0 0 10px; }
+.studonium-reminder-permission { margin: 10px 0 0; color: #8d7556; font-size: 10px; line-height: 1.8; }

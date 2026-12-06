@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { buildSchedule, credited, dayKey, dayPending, MINUTE, planTotal, topicProgress, topicsForRange, validDay, validStartDate } from './planner.engine';
+import { buildAutomaticSchedule, credited, DAY_LIMIT, dayKey, dayPending, MINUTE, planTotal, topicProgress, topicsForRange, validDay, validStartDate } from './planner.engine';
 import { reorganizePlan, saveExamPlan } from './planner.storage';
 import type { ExamPlan, PlannerState } from './planner.types';
 import { formatDuration, formatRemaining } from '../../shared/duration';
 import DurationField from './DurationField';
-import DailyStudyControl from './DailyStudyControl';
+import DailyStudySummary from './DailyStudySummary';
 import StartDatePicker from './StartDatePicker';
 import './planner.css';
 
@@ -15,7 +15,7 @@ function uid() { return crypto.randomUUID(); }
 function dateLabel(date: string) { return DATE_FORMAT.format(new Date(`${date}T12:00:00`)); }
 function freshPlan(): ExamPlan {
   const exam = new Date(); exam.setDate(exam.getDate() + 10);
-  return { id: uid(), name: '', subject: '', startDate: dayKey(new Date()), examDate: dayKey(exam), weekdays: [0, 1, 2, 3, 4, 5, 6], dailyMinutes: 120, topics: [{ id: uid(), name: '', minutes: 60 }], days: [] };
+  return { id: uid(), name: '', subject: '', startDate: dayKey(new Date()), examDate: dayKey(exam), weekdays: [0, 1, 2, 3, 4, 5, 6], dailyMinutes: DAY_LIMIT, topics: [{ id: uid(), name: '', minutes: 60 }], days: [] };
 }
 
 export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: PlannerState; onStudy: (id: string) => void; onOpenAgenda: () => void }) {
@@ -24,8 +24,7 @@ export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: P
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [limits, setLimits] = useState<Record<string, number>>({});
-  const schedule = buildSchedule(state.data, draft);
+  const schedule = buildAutomaticSchedule(state.data, draft);
   const today = dayKey(new Date());
   const total = planTotal(draft);
   const shortfall = total > 0 && schedule.missing > 1;
@@ -34,7 +33,7 @@ export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: P
     if (!draft.name.trim() || draft.topics.some((topic) => !topic.name.trim() || !Number.isSafeInteger(topic.minutes) || topic.minutes < 10 || topic.minutes % 10 !== 0)) { setError('Pon nombre al examen y a cada tema. Cada tema necesita al menos 10 minutos, en saltos de diez.'); return false; }
     if (!validStartDate(draft.startDate) || !validDay(draft.examDate) || draft.examDate <= draft.startDate) { setError('El inicio debe ser hoy o después, y el examen posterior al inicio.'); return false; }
     if (!draft.weekdays.length) { setError('Selecciona al menos un día de estudio.'); return false; }
-    if (shortfall) { setError('El tiempo elegido no alcanza. Usa el mínimo viable o ajusta los temas y los días.'); return false; }
+    if (shortfall) { setError('Las horas totales no caben en los días disponibles. Reduce las horas de los temas o amplía los días de estudio.'); return false; }
     setError(''); return true;
   }
   function showPreview(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (validate()) setPreview(true); }
@@ -49,7 +48,7 @@ export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: P
     setDraft({ ...draft, topics });
   }
   function reorganize(id: string) {
-    try { reorganizePlan(id, today, limits[id]); setMessage('Pendientes reorganizados desde hoy. El progreso anterior se conserva.'); setError(''); }
+    try { reorganizePlan(id, today); setMessage('Pendientes reorganizados desde hoy. El máximo diario se ha recalculado y el progreso anterior se conserva.'); setError(''); }
     catch (caught) { setError(caught instanceof Error ? caught.message : 'No se ha podido reorganizar.'); }
   }
 
@@ -74,19 +73,30 @@ export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: P
       </li>)}</ol>
       <button type="button" className="studonium-planner-secondary" onClick={() => setDraft({ ...draft, topics: [...draft.topics, { id: uid(), name: '', minutes: 60 }] })}>＋ Añadir tema</button>
       <div className="studonium-planner-total">Total de estudio: <strong>{formatRemaining(total)}</strong></div>
-      <DailyStudyControl label="Máximo de estudio diario para este plan" value={draft.dailyMinutes} invalid={shortfall} onChange={(dailyMinutes) => setDraft({ ...draft, dailyMinutes })} />
+      <DailyStudySummary minutes={shortfall || !total ? null : schedule.dailyMinutes} detail={shortfall ? 'Revisa las horas totales y los días de estudio para poder repartirlas.' : `${schedule.availableDays} días disponibles. Los objetivos se ajustan en bloques de 10 min; algunos días pueden ser más cortos.`} showAdvice />
       <p className="studonium-planner-help">Máximo conjunto: 5 h 0 min al día entre todos tus planes. Tus otros planes ya se tienen en cuenta.</p>
-      {shortfall && <div className="studonium-planner-error" role="status"><p>Con este límite caben {formatRemaining(schedule.available)} de {formatRemaining(total)}. Faltan {formatRemaining(schedule.missing)} en {schedule.availableDays} días disponibles.</p>{schedule.minimum !== null ? <button type="button" onClick={() => { setDraft({ ...draft, dailyMinutes: schedule.minimum! }); setError(''); }}>Usar mínimo diario: {formatDuration(schedule.minimum)}</button> : <p>No cabe ni con 5 h 0 min al día. Reduce el tiempo de los temas o amplía los días disponibles.</p>}</div>}
+      {shortfall && <div className="studonium-planner-error" role="status"><p>En los {schedule.availableDays} días disponibles caben {formatRemaining(schedule.available)} de {formatRemaining(total)}. Faltan {formatRemaining(schedule.missing)}.</p><p>El máximo conjunto es de 5 h al día. Reduce las horas totales o amplía los días disponibles.</p></div>}
       <div className="studonium-planner-actions"><button type="button" className="studonium-planner-secondary" onClick={() => setEditing(false)}>Cancelar</button><button type="submit" className="studonium-planner-primary" disabled={Boolean(state.error)}>Previsualizar reparto</button></div>
     </form>}
 
-    {editing && preview && <section className="studonium-planner-card" aria-labelledby="planner-preview-title"><h2 id="planner-preview-title">Así quedaría tu plan</h2><p>{draft.name} · {formatRemaining(total)} · {schedule.days.length} días de estudio</p><p className="studonium-planner-help">Objetivos sin hora; elige cuándo cumplirlos desde Focus.</p><ol className="studonium-planner-preview">{schedule.days.map((day, index) => { const offset = schedule.days.slice(0, index).reduce((sum, d) => sum + d.minutes * MINUTE, 0); return <li key={day.date}><strong>{dateLabel(day.date)} · {formatDuration(day.minutes)}</strong><span>{topicsForRange(draft, offset, day.minutes * MINUTE).join(' → ')}</span></li>; })}</ol><div className="studonium-planner-actions"><button type="button" className="studonium-planner-secondary" onClick={() => setPreview(false)}>Volver a editar</button><button type="button" className="studonium-planner-primary" onClick={save}>Añadir a mi agenda</button></div></section>}
+    {editing && preview && <section className="studonium-planner-card" aria-labelledby="planner-preview-title"><h2 id="planner-preview-title">Así quedaría tu plan</h2><p>{draft.name} · {formatRemaining(total)} · {schedule.days.length} días de estudio</p><DailyStudySummary minutes={schedule.dailyMinutes} detail="Cada día puede tener un objetivo distinto, sin superar este máximo." /><p className="studonium-planner-help">Objetivos sin hora; elige cuándo cumplirlos desde Focus.</p><ol className="studonium-planner-preview">{schedule.days.map((day, index) => { const offset = schedule.days.slice(0, index).reduce((sum, d) => sum + d.minutes * MINUTE, 0); return <li key={day.date}><strong>{dateLabel(day.date)} · {formatDuration(day.minutes)}</strong><span>{topicsForRange(draft, offset, day.minutes * MINUTE).join(' → ')}</span></li>; })}</ol><div className="studonium-planner-actions"><button type="button" className="studonium-planner-secondary" onClick={() => setPreview(false)}>Volver a editar</button><button type="button" className="studonium-planner-primary" onClick={save}>Añadir a mi agenda</button></div></section>}
 
     {!state.data.plans.length && !editing && <div className="studonium-planner-card"><h2>Tu próximo examen, con un poco más de calma</h2><p>Añade los temas y el tiempo que necesitas. Nosotros repartimos; tú decides a qué hora estudiar.</p></div>}
     <div className="studonium-planner-saved">{state.data.plans.map((plan) => {
       const done = credited(state.data, plan.id);
       const pendingToday = dayPending(state.data, plan, today);
-      return <article key={plan.id} className="studonium-planner-card"><span className="studonium-plan-badge">{done >= planTotal(plan) ? 'COMPLETADO ✓' : `EXAMEN · ${dateLabel(plan.examDate)}`}</span><h2>{plan.name}</h2><p>{formatDuration(Math.floor(done / MINUTE))} estudiado de {formatRemaining(planTotal(plan))}</p><progress value={done} max={planTotal(plan)} aria-label={`Progreso de ${plan.name}`} /><ol className="studonium-planner-topic-progress">{topicProgress(plan, done).map((topic) => <li key={topic.id}>{topic.name}<span>{formatDuration(Math.floor(topic.doneMs / MINUTE))} / {formatDuration(topic.minutes)}</span></li>)}</ol><DailyStudyControl label="Límite diario al reorganizar" value={limits[plan.id] ?? plan.dailyMinutes} onChange={(value) => setLimits({ ...limits, [plan.id]: value })} /><div className="studonium-planner-actions">{pendingToday > 0 && <button type="button" className="studonium-planner-primary" onClick={() => onStudy(plan.id)}>Estudiar hoy · {formatRemaining(pendingToday)}</button>}{done < planTotal(plan) && <button type="button" className="studonium-planner-secondary" onClick={() => reorganize(plan.id)}>Reorganizar pendientes desde hoy</button>}</div></article>;
+      const activeDays = plan.days.filter((day) => !day.archived);
+      const maximum = activeDays.reduce((max, day) => Math.max(max, day.minutes), 0);
+      const remainingSchedule = done < planTotal(plan) ? buildAutomaticSchedule(state.data, plan, today > plan.startDate ? today : plan.startDate, true) : null;
+      return <article key={plan.id} className="studonium-planner-card">
+        <span className="studonium-plan-badge">{done >= planTotal(plan) ? 'COMPLETADO ✓' : `EXAMEN · ${dateLabel(plan.examDate)}`}</span>
+        <h2>{plan.name}</h2><p>{formatDuration(Math.floor(done / MINUTE))} estudiado de {formatRemaining(planTotal(plan))}</p>
+        <progress value={done} max={planTotal(plan)} aria-label={`Progreso de ${plan.name}`} />
+        <ol className="studonium-planner-topic-progress">{topicProgress(plan, done).map((topic) => <li key={topic.id}>{topic.name}<span>{formatDuration(Math.floor(topic.doneMs / MINUTE))} / {formatDuration(topic.minutes)}</span></li>)}</ol>
+        <DailyStudySummary minutes={maximum ? Math.ceil(maximum / 10) * 10 : null} detail={`${activeDays.length} días con objetivos de estudio en el reparto actual.`} />
+        {remainingSchedule && <p className="studonium-planner-help">{remainingSchedule.missing > 1 ? 'Los objetivos pendientes ya no caben en los días restantes con el máximo conjunto de 5 h al día.' : `Si reorganizas desde hoy, el nuevo máximo será ${formatDuration(remainingSchedule.dailyMinutes)} al día. El estudio anterior se conserva.`}</p>}
+        <div className="studonium-planner-actions">{pendingToday > 0 && <button type="button" className="studonium-planner-primary" onClick={() => onStudy(plan.id)}>Estudiar hoy · {formatRemaining(pendingToday)}</button>}{done < planTotal(plan) && <button type="button" className="studonium-planner-secondary" onClick={() => reorganize(plan.id)}>Reorganizar pendientes desde hoy</button>}</div>
+      </article>;
     })}</div>
     <p className="studonium-planner-help">Todo se guarda en este navegador. Las sesiones de Focus duran de 30 min a 2 h 0 min; puedes repartir cada objetivo diario en varias sesiones.</p>
   </section>;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { buildSchedule, credited, dayPending, planTotal, validDay, validStartDate } from './planner.engine';
+import { buildAutomaticSchedule, credited, dayPending, planTotal, validDay, validStartDate } from './planner.engine';
 import type { ExamPlan, FocusRun, PlannerData, PlannerState, StudySlice } from './planner.types';
 
 const KEY = 'studonium.planner.v1';
@@ -54,21 +54,19 @@ export function saveExamPlan(plan: ExamPlan) {
   mutate((data) => {
     if (!validStartDate(plan.startDate)) throw new Error('No puedes crear un plan que empiece antes de hoy. Elige hoy o un día posterior.');
     if (data.plans.some((p) => p.id === plan.id)) throw new Error('Este plan ya está guardado.');
-    const schedule = buildSchedule(data, plan);
-    const next = { ...plan, days: schedule.days };
+    const schedule = buildAutomaticSchedule(data, plan);
+    const next = { ...plan, dailyMinutes: schedule.dailyMinutes, days: schedule.days };
     if (schedule.missing > 1 || !validPlan(next)) throw new Error('El plan ya no cabe en tu disponibilidad. Revisa la vista previa.');
     data.plans.push(next);
   });
 }
-export function reorganizePlan(id: string, today: string, dailyMinutes?: number) {
+export function reorganizePlan(id: string, today: string) {
   mutate((data) => {
     const plan = data.plans.find((p) => p.id === id);
     if (!plan) throw new Error('No se encuentra el plan.');
-    const limit = dailyMinutes ?? plan.dailyMinutes;
-    if (!Number.isInteger(limit) || limit < 10 || limit > 300 || limit % 10 !== 0) throw new Error('Límite diario no válido.');
-    const schedule = buildSchedule(data, { ...plan, dailyMinutes: limit }, today > plan.startDate ? today : plan.startDate, true);
-    if (schedule.missing > 1) throw new Error('El tiempo pendiente no cabe con este límite diario y los días restantes. Necesitas más días o reducir el objetivo en un plan nuevo. Tu progreso se conserva.');
-    plan.dailyMinutes = limit;
+    const schedule = buildAutomaticSchedule(data, plan, today > plan.startDate ? today : plan.startDate, true);
+    if (schedule.missing > 1) throw new Error('El tiempo pendiente no cabe en los días restantes con el máximo conjunto de 5 h al día. Necesitas más días o reducir las horas totales en un plan nuevo. Tu progreso se conserva.');
+    plan.dailyMinutes = schedule.dailyMinutes;
     plan.days = [...plan.days.filter((d) => d.date < today).map((d) => ({ ...d, archived: true })), ...schedule.days];
   });
 }

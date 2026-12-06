@@ -73,6 +73,15 @@ export function buildSchedule(data: PlannerData, plan: ExamPlan, from = plan.sta
   return { days, required, available, missing: Math.max(0, required - available), minimum: minimum <= DAY_LIMIT ? minimum : null, availableDays: dates.length };
 }
 
+export function buildAutomaticSchedule(data: PlannerData, plan: ExamPlan, from = plan.startDate, reorganize = false) {
+  const capacity = buildSchedule(data, { ...plan, dailyMinutes: DAY_LIMIT }, from, reorganize);
+  if (capacity.minimum === null) return { ...capacity, dailyMinutes: DAY_LIMIT };
+  const schedule = buildSchedule(data, { ...plan, dailyMinutes: capacity.minimum }, from, reorganize);
+  // El tiempo ya estudiado hoy también forma parte del máximo del día.
+  const peak = schedule.days.reduce((max, day) => Math.max(max, day.minutes), 0);
+  return { ...schedule, dailyMinutes: Math.max(capacity.minimum, Math.ceil(peak / 10) * 10) };
+}
+
 export function splitStudyTime(endTime: number, ms: number): StudySlice[] {
   let start = endTime - ms;
   const slices: StudySlice[] = [];

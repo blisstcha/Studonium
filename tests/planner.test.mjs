@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSchedule, MINUTE, topicsForRange, splitStudyTime, validDay, validStartDate } from '../src/features/planner/planner.engine.ts';
+import { buildAutomaticSchedule, buildSchedule, MINUTE, topicsForRange, splitStudyTime, validDay, validStartDate } from '../src/features/planner/planner.engine.ts';
 import { formatDuration } from '../src/shared/duration.ts';
 
 process.env.TZ = 'Europe/Madrid';
@@ -73,4 +73,42 @@ test('inicio: bloquea fechas anteriores al día de creación, permite hoy y futu
   assert.equal(validStartDate('2026-12-06', '2026-12-05'), true);
   assert.equal(validStartDate('2026-02-30', '2026-02-01'), false);
   assert.equal(validStartDate('2026-12-05', '2026-12-06'), false);
+});
+
+test('máximo automático: 18 h en 12 días son 1 h 30 min diarios', () => {
+  const p = plan({ examDate: '2026-12-17', dailyMinutes: 10, topics: [{ id: 'a', name: 'Física', minutes: 1080 }] });
+  const result = buildAutomaticSchedule(empty(), p);
+  assert.equal(result.dailyMinutes, 90);
+  assert.deepEqual(result.days.map((d) => d.minutes), Array(12).fill(90));
+  assert.equal(result.missing, 0);
+});
+
+test('máximo automático: 17 h 50 min dejan 1 h 20 min para el último día', () => {
+  const p = plan({ examDate: '2026-12-17', topics: [{ id: 'a', name: 'Física', minutes: 1070 }] });
+  const result = buildAutomaticSchedule(empty(), p);
+  assert.equal(result.dailyMinutes, 90);
+  assert.deepEqual(result.days.map((d) => d.minutes), [...Array(11).fill(90), 80]);
+  assert.equal(result.days.reduce((sum, d) => sum + d.minutes, 0), 1070);
+});
+
+test('el máximo automático respeta otros planes y rechaza sobrepasar 5 h conjuntas', () => {
+  const data = empty();
+  data.plans.push(plan({ id: 'other', days: ['05', '06', '07', '08', '09'].map((day) => ({ date: `2026-12-${day}`, minutes: 240 })) }));
+  const result = buildAutomaticSchedule(data, plan());
+  assert.equal(result.dailyMinutes, 180);
+  assert.equal(result.days.reduce((sum, d) => sum + d.minutes, 0), 1200);
+  assert.ok(result.days.every((d) => d.minutes + (data.plans[0].days.find((day) => day.date === d.date)?.minutes ?? 0) <= 300));
+  const impossible = buildAutomaticSchedule(empty(), plan({ examDate: '2026-12-06' }));
+  assert.equal(impossible.minimum, null);
+  assert.ok(impossible.missing > 0);
+});
+
+test('reorganiza automáticamente lo pendiente sin perder crédito parcial', () => {
+  const p = plan({ examDate: '2026-12-08', dailyMinutes: 10, topics: [{ id: 'a', name: 'Tema', minutes: 360 }] });
+  const data = { plans: [p], runs: [{ id: 'run', planId: p.id, days: [{ date: '2026-12-05', studiedMs: 30 * MINUTE, creditedMs: 30 * MINUTE }, { date: '2026-12-06', studiedMs: 10.5 * MINUTE, creditedMs: 10.5 * MINUTE }] }] };
+  const result = buildAutomaticSchedule(data, p, '2026-12-06', true);
+  assert.equal(result.required, 319.5 * MINUTE);
+  assert.equal(result.dailyMinutes, 170);
+  assert.equal(result.days.reduce((sum, d) => sum + d.minutes, 0), 330);
+  assert.ok(result.days.every((d) => d.date >= '2026-12-06' && d.minutes <= 170));
 });

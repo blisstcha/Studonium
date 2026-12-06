@@ -27,6 +27,14 @@
 .studonium-planner-topic-tools button { min-height: 36px; border: 0; border-radius: 8px; padding: 8px 11px; background: #eddef3; color: #9e7aac; font-size: 11px; }
 .studonium-planner button:disabled { opacity: .45; cursor: not-allowed; }
 .studonium-planner-total { padding: 16px; border: 1px solid #ecddc3; border-radius: 13px; background: #fff4df; color: #a48353; font-size: 14px; }
+.studonium-daily-summary { min-width: 0; margin: 8px 0; padding: 21px; border: 1px solid #dbc3e8; border-radius: 18px; background: linear-gradient(115deg, #f3e8fa, #fcf8ff 65%, #fff8e9); }
+.studonium-daily-summary .studonium-daily-summary-title { margin: 0 0 14px; color: #78548d; font-size: 12px; font-weight: 700; }
+.studonium-daily-summary-value { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: #966ab0; }
+.studonium-daily-summary-value svg { flex-shrink: 0; }
+.studonium-daily-summary-value strong { color: #745084; font-size: clamp(22px, 3vw, 29px); line-height: 1.4; letter-spacing: -.5px; }
+.studonium-daily-summary-value > span { color: #9772a6; font-size: 11px; }
+.studonium-daily-summary .studonium-daily-summary-detail { margin: 12px 0 0; color: #90769d; font-size: 11px; }
+.studonium-daily-summary .studonium-daily-summary-advice { margin: 15px 0 0; padding-top: 13px; border-top: 1px dashed #dcc9e8; color: #87658f; font-size: 11px; }
 .studonium-planner-error { padding: 15px; margin: 14px 0; border: 1px solid #e5bfcc; border-radius: 13px; background: #fff0f4; color: #ab667d; font-size: 12px; line-height: 1.8; }
 .studonium-planner-error p { color: inherit; }
 .studonium-planner-error button, .studonium-planner-message button { min-height: 40px; padding: 9px 12px; border: 0; border-radius: 9px; background: #efdae7; color: #9e6283; font: inherit; font-size: 12px; cursor: pointer; }
@@ -52,20 +60,6 @@
 .studonium-focus .studonium-focus-time { font-size: clamp(25px, 3vw, 43px); letter-spacing: -1px; line-height: 1.4; }
 .studonium-profile-bar-value { max-width: 100%; min-height: 25px; font-size: 8px; text-align: center; line-height: 1.4; overflow-wrap: anywhere; }
 .studonium-planner-saved .studonium-planner-actions { margin-top: 16px; }
-.studonium-daily-control { min-width: 0; margin: 12px 0; padding: 18px; border: 1px solid #e3d2ee; border-radius: 17px; background: #fcf7ff; }
-.studonium-daily-control legend { padding: 0 7px; color: #9471a5; font-size: 12px; font-weight: 650; }
-.studonium-daily-control-parts { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
-.studonium-daily-control-part { display: flex; align-items: center; gap: 9px; }
-.studonium-daily-pill { display: grid; grid-template-columns: 39px minmax(44px, 1fr) 39px; align-items: stretch; min-height: 53px; overflow: hidden; border: 1px solid #d5b9e5; border-radius: 30px; background: #fffaff; box-shadow: 0 3px 8px #9268a208; }
-.studonium-daily-pill button { display: grid; place-items: center; min-height: 53px; padding: 0; border: 0; background: #f0e2f8; color: #a078b7; font-size: 30px; line-height: 1; }
-.studonium-daily-pill button:hover:not(:disabled) { background: #e6d1f1; color: #85529f; }
-.studonium-daily-pill > span { display: grid; place-items: center; min-width: 44px; padding: 4px 8px; border-left: 1px solid #eadcf2; border-right: 1px solid #eadcf2; color: #875b9f; font-size: 27px; font-weight: 650; font-variant-numeric: tabular-nums; outline-offset: -3px; }
-.studonium-daily-pill > span:focus-visible { outline: 3px solid #b28bca; border-radius: 5px; }
-.studonium-daily-unit { color: #a285ae; font-size: 17px; }
-.studonium-daily-control .studonium-daily-bounds { display: flex; flex-wrap: wrap; gap: 9px; margin: 14px 0 0; color: #b19bbd; font-size: 10px; }
-.studonium-daily-control.is-invalid { border-color: #d78da2; background: #fff3f6; }
-.studonium-daily-control.is-invalid .studonium-daily-pill { border-color: #d78da2; }
-.studonium-daily-control.is-invalid .studonium-daily-pill > span { color: #b2607c; }
 .studonium-start-date { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .studonium-start-date > span { color: #9675a3; font-size: 12px; }
 .studonium-start-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 45px; width: 100%; padding: 11px 13px; border: 1px solid #ddcce7; border-radius: 11px; background: #fffaff; color: #90719e; font: inherit; font-size: 13px; text-align: left; }
@@ -97,8 +91,7 @@
 .studonium-exam-plan-copy strong { color: #967031; font-size: 15px; font-weight: 750; line-height: 1.5; }
 .studonium-exam-plan-copy small { color: #b18c4f; font-size: 11px; line-height: 1.6; }
 .studonium-exam-plan-arrow { flex-shrink: 0; width: 23px; height: 23px; margin-left: auto; color: #b58c40; }
-@media (max-width: 700px) { .studonium-exam-plan-cta { padding: 16px; gap: 12px; } .studonium-exam-plan-copy strong { font-size: 13px; } .studonium-exam-plan-copy small { font-size: 10px; } .studonium-exam-plan-mark { width: 38px; height: 42px; } .studonium-daily-control { padding: 13px; } .studonium-daily-control-parts { gap: 11px; } .studonium-daily-control-part { gap: 5px; } .studonium-daily-pill { grid-template-columns: 31px minmax(35px, 1fr) 31px; min-height: 47px; } .studonium-daily-pill button { min-height: 47px; } .studonium-daily-pill > span { min-width: 35px; padding: 4px; font-size: 24px; } .studonium-daily-unit { font-size: 13px; } .studonium-start-date-dialog { padding: 18px; } }
+@media (max-width: 700px) { .studonium-exam-plan-cta { padding: 16px; gap: 12px; } .studonium-exam-plan-copy strong { font-size: 13px; } .studonium-exam-plan-copy small { font-size: 10px; } .studonium-exam-plan-mark { width: 38px; height: 42px; } .studonium-start-date-dialog { padding: 18px; } }
 @media (prefers-reduced-motion: reduce) { .studonium-exam-plan-cta { transition: none; } .studonium-exam-plan-cta:hover { transform: none; } }
-@media (max-width: 360px) { .studonium-daily-control { padding-inline: 8px; } .studonium-daily-control-parts { gap: 6px; } .studonium-daily-control-part { gap: 4px; } .studonium-daily-pill { grid-template-columns: 26px 30px 26px; } .studonium-daily-pill > span { min-width: 30px; } .studonium-daily-unit { font-size: 12px; } }
 @media (max-width: 900px) { .nav-plan-link { margin: 0; padding: 8px 3px; justify-content: center; border: 0; } .nav-plan-link span:last-child { display: none; } }
 @media (max-width: 700px) { .studonium-planner-row { grid-template-columns: 1fr; } .studonium-planner-card { padding: 20px; } .studonium-planner input, .studonium-planner select { font-size: 16px; } .nav-plan-link { display: none; } .studonium-focus .studonium-focus-time { font-size: clamp(26px, 7vw, 40px); } }
