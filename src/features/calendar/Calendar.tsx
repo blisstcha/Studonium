@@ -1,5 +1,6 @@
 import type { PlannerState } from '../planner/planner.types';
 import PlanDayCards from '../planner/PlanDayCards';
+import { getPlanColor } from '../planner/planner.colors';
 import CalendarArtwork from './CalendarArtwork';
 import { formatDuration } from '../../shared/duration';
 import { useEffect, useState } from 'react';
@@ -321,7 +322,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
                     className="studonium-calendar-day-events"
                     aria-hidden="true"
                   >
-                    {planItems.slice(0, 2).map((plan) => <span className="studonium-calendar-plan-chip" key={plan.id}>{plan.examDate === key ? 'Examen' : formatDuration(plan.days.find((target) => target.date === key)!.minutes)} · {plan.name}</span>)}
+                    {planItems.slice(0, 2).map((plan) => <span className="studonium-calendar-plan-chip" key={plan.id} style={{ borderLeftColor: getPlanColor(plan), backgroundColor: `${getPlanColor(plan)}26` }}>{plan.examDate === key ? 'Examen' : formatDuration(plan.days.find((target) => target.date === key)!.minutes)} · {plan.name}</span>)}
                     {planItems.length > 2 && <span className="studonium-calendar-more">+{planItems.length - 2} objetivos</span>}
                     {dayEvents.slice(0, 2).map((event) => (
                       <span
@@ -506,6 +507,11 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
 )}
 
                   <h3>{event.title}</h3>
+                  {event.description && (
+                    <p className="studonium-calendar-event-description">
+                      {event.description}
+                    </p>
+                  )}
 
                   <p className="studonium-calendar-event-time">
                     {eventSchedule(event)}
@@ -517,11 +523,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
   </p>
 )}
 
-                  {event.description && (
-                    <p className="studonium-calendar-event-description">
-                      {event.description}
-                    </p>
-                  )}
+
 
                   {event.type === 'task' && (
                     <label className="studonium-calendar-check">

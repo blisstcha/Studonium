@@ -1,5 +1,9 @@
 export type FocusPhase = 'ready' | 'running' | 'paused' | 'completed';
 
+export const MIN_FOCUS_MINUTES = 10;
+export const MAX_FOCUS_MINUTES = 120;
+export const FOCUS_MINUTE_STEP = 10;
+
 export interface FocusTimer {
   phase: FocusPhase;
   durationMs: number;
@@ -8,8 +12,8 @@ export interface FocusTimer {
 }
 
 export function validMinutes(minutes: number): boolean {
-  return Number.isSafeInteger(minutes) && minutes >= 30 && minutes <= 120 &&
-    minutes % 10 === 0 && Number.isSafeInteger(minutes * 60_000);
+  return Number.isSafeInteger(minutes) && minutes >= MIN_FOCUS_MINUTES && minutes <= MAX_FOCUS_MINUTES &&
+    minutes % FOCUS_MINUTE_STEP === 0 && Number.isSafeInteger(minutes * 60_000);
 }
 
 export function createTimer(minutes: number): FocusTimer {
@@ -48,8 +52,8 @@ export function pauseTimer(timer: FocusTimer, now: number): FocusTimer {
 export function formatCountdown(milliseconds: number): string {
   const seconds = Math.ceil(Math.max(0, milliseconds) / 1000);
   const minutes = Math.floor(seconds / 60);
-  const rest = String(seconds % 60).padStart(2, '0');
+  const rest = seconds % 60;
   return minutes >= 60
-    ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min ${rest} s`
+    ? `${Math.floor(minutes / 60)} h ${minutes % 60} min ${rest} s`
     : `${minutes} min ${rest} s`;
 }

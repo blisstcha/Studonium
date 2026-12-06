@@ -1,4 +1,5 @@
 import { formatDuration } from '../../shared/duration';
+import { validMinutes } from '../focus/focus.timer';
 export interface StudySession {
   id: string;
   minutes: number;
@@ -13,7 +14,7 @@ function validSession(value: unknown): value is StudySession {
   if (!value || typeof value !== 'object') return false;
   const session = value as Record<string, unknown>;
   return typeof session.id === 'string' && session.id.length > 0 &&
-    typeof session.minutes === 'number' && Number.isInteger(session.minutes) && session.minutes >= 30 && session.minutes <= 120 && session.minutes % 10 === 0 &&
+    typeof session.minutes === 'number' && validMinutes(session.minutes) &&
     typeof session.completedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(session.completedAt) && Number.isFinite(Date.parse(session.completedAt)) &&
     (session.comment === undefined || (typeof session.comment === 'string' && session.comment.length <= 500)) &&
     (session.published === undefined || typeof session.published === 'boolean');

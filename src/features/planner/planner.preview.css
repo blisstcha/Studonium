@@ -1,0 +1,14 @@
+.studonium-plan-preview { min-width: 0; }
+.studonium-plan-preview .studonium-preview-range { margin: 18px 0 12px; color: #9474a3; font-size: 11px; }
+.studonium-preview-pagination { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.studonium-preview-pagination > button { min-height: 42px; padding: 9px 13px; border: 1px solid #d9c3e6; border-radius: 10px; background: #f2e7fa; color: #8c67a0; font-size: 11px; font-weight: 650; }
+.studonium-preview-pagination > label { display: grid; flex: 1; min-width: 150px; max-width: 225px; gap: 5px; font-size: 10px; }
+.studonium-preview-pagination select { min-height: 42px; padding: 8px; font-size: 11px; }
+.studonium-plan-preview .studonium-planner-preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 17px 0; list-style: none; }
+.studonium-plan-preview .studonium-planner-preview li { min-width: 0; padding: 13px; border: 1px solid #e6d9ed; border-top: 3px solid #b598cb; border-radius: 13px; background: #fcf8ff; overflow-wrap: anywhere; }
+.studonium-plan-preview .studonium-planner-preview li > strong { display: block; color: #8c699c; font-size: 11px; font-weight: 650; line-height: 1.6; }
+.studonium-plan-preview .studonium-planner-preview .studonium-preview-duration { display: inline-block; margin: 9px 0 6px; padding: 4px 7px; border-radius: 7px; background: #eee1f6; color: #845b9b; font-size: 12px; font-weight: 700; }
+.studonium-plan-preview .studonium-planner-preview .studonium-preview-topics { display: block; margin-top: 2px; color: #a18aaf; font-size: 10px; line-height: 1.7; }
+@media (max-width: 1000px) { .studonium-plan-preview .studonium-planner-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .studonium-preview-pagination { gap: 8px; } .studonium-preview-pagination > label { flex-basis: 100%; max-width: none; order: -1; } .studonium-preview-pagination > button { flex: 1; } .studonium-plan-preview .studonium-planner-preview { gap: 9px; } .studonium-plan-preview .studonium-planner-preview li { padding: 10px; } }
+@media (max-width: 359px) { .studonium-plan-preview .studonium-planner-preview { grid-template-columns: 1fr; } }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buildAutomaticSchedule, credited, dayPending, planTotal, validDay, validStartDate } from './planner.engine';
 import type { ExamPlan, FocusRun, PlannerData, PlannerState, StudySlice } from './planner.types';
+import { validPlanColor } from './planner.colors';
 
 const KEY = 'studonium.planner.v1';
 const CHANGE = 'studonium:planner-changed';
@@ -8,7 +9,7 @@ function finite(value: unknown): value is number { return typeof value === 'numb
 function validPlan(value: unknown): value is ExamPlan {
   if (!value || typeof value !== 'object') return false;
   const p = value as ExamPlan;
-  return typeof p.id === 'string' && !!p.id && typeof p.name === 'string' && !!p.name.trim() && p.name.length <= 80 && typeof p.subject === 'string' && p.subject.length <= 80 &&
+  return typeof p.id === 'string' && !!p.id && typeof p.name === 'string' && !!p.name.trim() && p.name.length <= 80 && typeof p.subject === 'string' && p.subject.length <= 80 && (p.color === undefined || validPlanColor(p.color)) &&
     validDay(p.startDate) && validDay(p.examDate) && p.startDate < p.examDate && Array.isArray(p.weekdays) && p.weekdays.length > 0 && p.weekdays.every((n) => Number.isInteger(n) && n >= 0 && n <= 6) &&
     Number.isInteger(p.dailyMinutes) && p.dailyMinutes >= 10 && p.dailyMinutes <= 300 && p.dailyMinutes % 10 === 0 && Array.isArray(p.topics) && p.topics.length > 0 &&
     p.topics.every((t) => t && typeof t.id === 'string' && typeof t.name === 'string' && !!t.name.trim() && t.name.length <= 80 && Number.isSafeInteger(t.minutes) && t.minutes >= 10 && t.minutes % 10 === 0) &&
@@ -68,6 +69,22 @@ export function reorganizePlan(id: string, today: string) {
     if (schedule.missing > 1) throw new Error('El tiempo pendiente no cabe en los días restantes con el máximo conjunto de 5 h al día. Necesitas más días o reducir las horas totales en un plan nuevo. Tu progreso se conserva.');
     plan.dailyMinutes = schedule.dailyMinutes;
     plan.days = [...plan.days.filter((d) => d.date < today).map((d) => ({ ...d, archived: true })), ...schedule.days];
+  });
+}
+export function setExamPlanColor(id: string, color: string) {
+  if (!validPlanColor(color)) throw new Error('Elige un color válido para el plan.');
+  mutate((data) => {
+    const plan = data.plans.find((item) => item.id === id);
+    if (!plan) throw new Error('No se encuentra el plan.');
+    plan.color = color;
+  });
+}
+export function deleteExamPlan(id: string) {
+  mutate((data) => {
+    if (!data.plans.some((plan) => plan.id === id)) throw new Error('Este plan ya no está en la agenda.');
+    data.plans = data.plans.filter((plan) => plan.id !== id);
+    // Conservamos todo el tiempo y crédito histórico, incluso si hay una sesión en curso.
+    for (const run of data.runs) if (run.planId === id) run.planId = null;
   });
 }
 export function beginFocusRun(id: string, planId: string | null) {

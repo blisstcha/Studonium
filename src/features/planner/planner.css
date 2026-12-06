@@ -40,9 +40,7 @@
 .studonium-planner-error button, .studonium-planner-message button { min-height: 40px; padding: 9px 12px; border: 0; border-radius: 9px; background: #efdae7; color: #9e6283; font: inherit; font-size: 12px; cursor: pointer; }
 .studonium-planner-message { padding: 15px; border: 1px solid #d7dfca; border-radius: 13px; background: #f1f5e9; }
 .studonium-planner-help { font-size: 11px !important; color: #a18aaa; line-height: 1.8; }
-.studonium-planner-preview, .studonium-planner-topic-progress { padding-left: 19px; color: #9878a6; }
-.studonium-planner-preview li { padding: 12px 4px; border-bottom: 1px dashed #e6d9eb; font-size: 12px; }
-.studonium-planner-preview li span { display: block; margin-top: 6px; color: #aa91b5; font-size: 11px; }
+.studonium-planner-topic-progress { padding-left: 19px; color: #9878a6; }
 .studonium-planner-topic-progress li { padding: 10px 3px; font-size: 12px; }
 .studonium-planner-topic-progress li span { display: block; margin-top: 4px; color: #b298bd; font-size: 10px; }
 .studonium-planner progress, .studonium-plan-day-card progress { width: 100%; height: 9px; accent-color: #ae8bc3; }
@@ -60,6 +58,22 @@
 .studonium-focus .studonium-focus-time { font-size: clamp(25px, 3vw, 43px); letter-spacing: -1px; line-height: 1.4; }
 .studonium-profile-bar-value { max-width: 100%; min-height: 25px; font-size: 8px; text-align: center; line-height: 1.4; overflow-wrap: anywhere; }
 .studonium-planner-saved .studonium-planner-actions { margin-top: 16px; }
+.studonium-plan-color-field { min-width: 0; padding: 14px; margin: 14px 0; border: 1px dashed #dec9e8; border-radius: 14px; }
+.studonium-plan-color-field legend { padding: 0 6px; color: #9474a2; font-size: 11px; font-weight: 650; }
+.studonium-plan-colors { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.studonium-plan-colors > button { display: grid; place-items: center; flex-shrink: 0; width: 34px; min-height: 34px; padding: 0; border: 3px solid #fffafc; border-radius: 50%; color: #55415e; }
+.studonium-plan-colors > button[aria-pressed="true"] { box-shadow: 0 0 0 2px #a381b5; }
+.studonium-planner .studonium-plan-custom-color { display: inline-flex; align-items: center; gap: 9px; color: #987ba6; font-size: 10px; }
+.studonium-plan-custom-color input[type="color"] { width: 35px; min-height: 35px; padding: 3px; border-radius: 9px; }
+.studonium-plan-day-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.studonium-plan-day-card .studonium-plan-delete-button { display: grid; place-items: center; flex-shrink: 0; width: 33px; min-height: 33px; padding: 0; border: 1px solid #efd6df; border-radius: 9px; background: #faecf0; color: #b17288; }
+.studonium-plan-delete-confirm { margin: 10px 0; padding: 11px; border: 1px solid #e8c4d2; border-radius: 12px; background: #fff0f4; }
+.studonium-plan-day-card .studonium-plan-delete-confirm p { margin: 0 0 10px; color: #a26b81; font-size: 11px; }
+.studonium-plan-delete-confirm > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.studonium-plan-day-card .studonium-plan-delete-confirm button { min-height: 36px; padding: 8px 10px; border: 0; border-radius: 9px; background: #f0dfe9; color: #9c7088; font-size: 10px; }
+.studonium-plan-day-card .studonium-plan-delete-confirm button:last-child { background: #aa657d; color: #fff; }
+.studonium-plan-delete-feedback { margin: 10px 0; color: #8c7897; font-size: 11px; line-height: 1.7; }
+@media (hover: none), (pointer: coarse) { .studonium-plan-day-card .studonium-plan-delete-button { width: 44px; min-height: 44px; } .studonium-plan-colors > button { width: 42px; min-height: 42px; } .studonium-plan-day-card .studonium-plan-delete-confirm button { min-height: 44px; } }
 .studonium-start-date { display: grid; gap: 8px; min-width: 0; align-content: start; }
 .studonium-start-date > span { color: #9675a3; font-size: 12px; }
 .studonium-start-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 45px; width: 100%; padding: 11px 13px; border: 1px solid #ddcce7; border-radius: 11px; background: #fffaff; color: #90719e; font: inherit; font-size: 13px; text-align: left; }

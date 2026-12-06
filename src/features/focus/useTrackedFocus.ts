@@ -58,7 +58,7 @@ export function useTrackedFocus(onCompleted: (session: StudySession) => void) {
   function begin(minutes: number, planId: string | null): boolean {
     if (timerRef.current.phase === 'running' || timerRef.current.phase === 'paused') return false;
     if (active.current) { complete(); return false; }
-    if (!validMinutes(minutes)) { setWarning('Elige de 30 min a 2 h 0 min, en saltos de diez minutos.'); return false; }
+    if (!validMinutes(minutes)) { setWarning('Elige de 10 min a 2 h 0 min, en saltos de diez minutos.'); return false; }
     try {
       const state = readPlanner();
       if (state.error) throw new Error(state.error);

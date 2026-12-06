@@ -4,6 +4,7 @@ export interface ExamPlan {
   id: string;
   name: string;
   subject: string;
+  color?: string;
   startDate: string;
   examDate: string;
   weekdays: number[];

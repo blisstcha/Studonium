@@ -58,7 +58,16 @@
 .studonium-calendar-add-day { border-style: solid; background: #f4eafa; box-shadow: 0 2px 0 #dcc5e94d; }
 .studonium-calendar-event-detail { box-shadow: 0 3px 12px #82528b06; }
 .studonium-calendar .studonium-plan-day-card { background: linear-gradient(135deg, #f8effe, #fffaff); }
-.studonium-calendar .studonium-plan-day-card button { display: inline-flex; align-items: center; gap: 7px; }
+.studonium-calendar .studonium-plan-day-card > button { display: inline-flex; align-items: center; gap: 7px; }
+.studonium-calendar-event-list, .studonium-calendar .studonium-plan-day-list { width: calc(100% - 12px); margin-inline: auto; }
+.studonium-calendar .studonium-plan-day-card { margin-block: 12px; padding: 13px; }
+.studonium-calendar .studonium-plan-day-card h3 { margin: 7px 0; }
+.studonium-calendar .studonium-plan-day-card p { margin: 5px 0; font-size: 12px; line-height: 1.6; }
+.studonium-calendar-event-detail { padding: 12px; }
+.studonium-calendar-event-detail h3 { margin: 8px 0 3px; font-size: 15px; }
+.studonium-calendar-event-description { margin: 3px 0 6px; font-size: 13px; line-height: 1.6; }
+.studonium-calendar-event-time { margin: 0 0 4px; font-size: 13px; line-height: 1.5; }
+.studonium-calendar-event-detail .studonium-calendar-check { margin-top: 9px; font-size: 12px; line-height: 1.5; }
 @media (max-width: 700px) {
   .studonium-calendar-intro { grid-template-columns: minmax(0, 1fr) 86px; gap: 15px 8px; padding: 21px 18px; border-radius: 21px; }
   .studonium-calendar-artwork { width: 100px; }

@@ -95,6 +95,12 @@ export default function App() {
   const planner = usePlanner();
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [focusBusy, setFocusBusy] = useState(false);
+  useEffect(() => {
+    if (!planner.error && selectedPlanId && !planner.data.plans.some((plan) => plan.id === selectedPlanId)) {
+      setSelectedPlanId('');
+      if (focusBusy) setNotice('El plan se ha eliminado. Tu sesión continúa como estudio libre y el tiempo se conserva.');
+    }
+  }, [planner.data.plans, planner.error, selectedPlanId, focusBusy]);
   function studyPlan(id: string) {
     setActivePage('focus');
     if (focusBusy && selectedPlanId !== id) {

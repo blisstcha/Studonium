@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { formatCountdown } from './focus.timer';
+import { FOCUS_MINUTE_STEP, formatCountdown, MAX_FOCUS_MINUTES, MIN_FOCUS_MINUTES } from './focus.timer';
 import { useTrackedFocus } from './useTrackedFocus';
 import FocusPlanet, { FOCUS_PLANET_STAGES, getFocusPlanetStage } from './FocusPlanet';
 import type { StudySession } from '../profile/activity.storage';
@@ -124,27 +124,27 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
           <form className="studonium-focus-settings" onSubmit={beginSession}>
             <p className="studonium-focus-eyebrow">DALE UN HUEQUITO A TU OBJETIVO</p>
             <label className="studonium-focus-plan-select">¿Para qué quieres estudiar?<select value={selectedPlanId} disabled={locked} onChange={(e) => onSelectPlan(e.target.value)}><option value="">Estudio libre</option>{planner.data.plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · Hoy: {formatRemaining(dayPending(planner.data, plan, today))} pendiente</option>)}</select></label>
-            {selectedPlan && <div className="studonium-focus-plan-summary"><strong>{selectedPlan.name}</strong><p>Hoy queda {formatRemaining(pending)}.</p><p>{topicsForRange(selectedPlan, credited(planner.data, selectedPlan.id), pending).join(' → ')}</p><p>Esta sesión: {formatDuration(Math.floor(runCredit / MINUTE))} al plan · {formatDuration(Math.floor(runExtra / MINUTE))} de estudio extra.</p><p>El tiempo que supere el objetivo pendiente se registra como estudio extra, sin inflar el plan.</p>{pending > 0 && pending < 30 * MINUTE && <p>Puedes completar lo pendiente durante una sesión de 30 min. Si paras antes, el tiempo efectivo también queda guardado.</p>}</div>}
+            {selectedPlan && <div className="studonium-focus-plan-summary"><strong>{selectedPlan.name}</strong><p>Hoy queda {formatRemaining(pending)}.</p><p>{topicsForRange(selectedPlan, credited(planner.data, selectedPlan.id), pending).join(' → ')}</p><p>Esta sesión: {formatDuration(Math.floor(runCredit / MINUTE))} al plan · {formatDuration(Math.floor(runExtra / MINUTE))} de estudio extra.</p><p>El tiempo que supere el objetivo pendiente se registra como estudio extra, sin inflar el plan.</p>{pending > 0 && pending < MIN_FOCUS_MINUTES * MINUTE && <p>Puedes completar lo pendiente durante una sesión de 10 min. Si paras antes, el tiempo efectivo también queda guardado.</p>}</div>}
             {planner.error && <p role="alert" className="studonium-planner-error">{planner.error}</p>}
             <h2>¿Cuánto tiempo para ti?</h2>
-            <p>Elige de 30 min a 2 h 0 min, en saltos de diez minutos.</p>
+            <p>Elige de 10 min a 2 h 0 min, en saltos de diez minutos.</p>
             <label className="studonium-focus-duration-label" htmlFor="focus-minutes">Duración de la sesión</label>
             <div className="studonium-focus-duration-controls">
-              <button type="button" aria-label="Restar diez minutos" disabled={locked || minutes <= 30}
-                onClick={() => setMinutesInput(String(minutes - 10))}>−</button>
-              <select id="focus-minutes" value={minutesInput} disabled={locked} aria-describedby="focus-duration-help" onChange={(event) => setMinutesInput(event.target.value)}>{Array.from({ length: 10 }, (_, index) => 30 + index * 10).map((value) => <option key={value} value={value}>{formatDuration(value)}</option>)}</select>
-              <button type="button" aria-label="Añadir diez minutos" disabled={locked || minutes >= 120}
-                onClick={() => setMinutesInput(String(minutes + 10))}>＋</button>
+              <button type="button" aria-label="Restar diez minutos" disabled={locked || minutes <= MIN_FOCUS_MINUTES}
+                onClick={() => setMinutesInput(String(minutes - FOCUS_MINUTE_STEP))}>−</button>
+              <select id="focus-minutes" value={minutesInput} disabled={locked} aria-describedby="focus-duration-help" onChange={(event) => setMinutesInput(event.target.value)}>{Array.from({ length: (MAX_FOCUS_MINUTES - MIN_FOCUS_MINUTES) / FOCUS_MINUTE_STEP + 1 }, (_, index) => MIN_FOCUS_MINUTES + index * FOCUS_MINUTE_STEP).map((value) => <option key={value} value={value}>{formatDuration(value)}</option>)}</select>
+              <button type="button" aria-label="Añadir diez minutos" disabled={locked || minutes >= MAX_FOCUS_MINUTES}
+                onClick={() => setMinutesInput(String(minutes + FOCUS_MINUTE_STEP))}>＋</button>
             </div>
             <div className="studonium-focus-presets" aria-label="Duraciones habituales">
-              {[30, 60, 90, 120].map((preset) => (
+              {[10, 30, 60, 90, 120].map((preset) => (
                 <button key={preset} type="button" disabled={locked} aria-pressed={minutes === preset}
                   onClick={() => { setMinutesInput(String(preset)); }}>{formatDuration(preset)}</button>
               ))}
             </div>
             <p id="focus-duration-help" className="studonium-focus-help">{locked
               ? 'La duración se mantiene durante la sesión. Reinicia para cambiarla.'
-              : 'Desde 30 min hasta 2 h 0 min, siempre en saltos de diez minutos.'}</p>
+              : 'Desde 10 min hasta 2 h 0 min, siempre en saltos de diez minutos.'}</p>
             {!locked && <button type="submit" className="studonium-focus-primary studonium-focus-start">
               {timer.phase === 'completed' ? '▷ Empezar otra sesión' : '▷ Empezar mi sesión'}
             </button>}
@@ -154,7 +154,7 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
             <span className="studonium-focus-coming">PRÓXIMAMENTE</span>
             <span className="studonium-focus-coin" aria-hidden="true">✦</span>
             <h2 id="focus-rewards-title">Tu constancia tendrá premio.</h2>
-            <p>Las sesiones de 30 min a 2 h 0 min serán la base de los futuros puntos de estudio. Todavía no se conceden puntos.</p>
+            <p>Las sesiones de 10 min a 2 h 0 min serán la base de los futuros puntos de estudio. Todavía no se conceden puntos.</p>
           </section>
         </aside>
       </div>
