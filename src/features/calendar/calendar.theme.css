@@ -1,0 +1,87 @@
+.studonium-calendar-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 175px;
+  gap: 16px 25px;
+  padding: 27px 30px;
+  border: 1px solid #e0cfe9;
+  border-radius: 25px;
+  background: radial-gradient(ellipse at 100% 0%, #fff0cf 0%, transparent 58%), linear-gradient(110deg, #f1e5fa, #fcf8ff 65%);
+  box-shadow: inset 0 1px 0 #fff, 0 7px 22px #7f55900a;
+}
+.studonium-calendar-intro > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
+.studonium-calendar-intro h1 span { color: #b99853; }
+.studonium-calendar-intro .studonium-calendar-eyebrow { color: #9c7aa9; font-size: 8px; line-height: 1.8; }
+.studonium-calendar-artwork { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 175px; max-width: 100%; height: auto; }
+.studonium-calendar-intro > .studonium-calendar-primary { grid-column: 1; grid-row: 2; justify-self: start; min-height: 44px; padding-inline: 18px; background: linear-gradient(115deg, #8863a4, #705096); box-shadow: 0 3px 0 #56397720; }
+.studonium-calendar-month-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 0 0 22px; }
+.studonium-calendar-month-summary > div { min-width: 0; padding: 17px 19px; border: 1px solid #e4d6eb; border-radius: 18px; background: #f5ecfb; }
+.studonium-calendar-month-summary dt { display: flex; align-items: center; gap: 9px; color: #8c6ba0; font-size: 11px; line-height: 1.5; }
+.studonium-calendar-month-summary dt svg { width: 32px; height: 32px; flex-shrink: 0; padding: 7px; border: 1px solid #dbc3e9; border-radius: 11px; background: #fff9ff; color: #9c78b4; }
+.studonium-calendar-month-summary dd { margin: 9px 0 0; color: #735089; font-size: 25px; font-weight: 750; line-height: 1.4; letter-spacing: -.5px; overflow-wrap: anywhere; }
+.studonium-calendar-month-summary .studonium-calendar-summary-exams { border-color: #ebd5c2; background: #fcf0e2; }
+.studonium-calendar-summary-exams dt { color: #aa8557; }
+.studonium-calendar-summary-exams dt svg { border-color: #ebd2a4; background: #fff8e9; color: #ba9551; }
+.studonium-calendar-summary-exams dd { color: #9a7646; }
+.studonium-calendar-month-summary .studonium-calendar-summary-tasks { border-color: #d7e1ce; background: #eef4e8; }
+.studonium-calendar-summary-tasks dt { color: #7d926b; }
+.studonium-calendar-summary-tasks dt svg { border-color: #d0ddc4; background: #f8fcf3; color: #8b9f77; }
+.studonium-calendar-summary-tasks dd { color: #71865f; }
+.studonium-calendar-summary-study dd { font-size: clamp(17px, 2vw, 25px); }
+.studonium-calendar-month { border-color: #dfcfe9; box-shadow: 0 8px 26px #7952860a; }
+.studonium-calendar-toolbar { background: radial-gradient(ellipse at 100% 0, #fff4d9, transparent 75%), linear-gradient(110deg, #ebddf5, #f7effc); border-bottom-color: #decaeb; }
+.studonium-calendar-month-heading { min-width: 0; }
+.studonium-calendar-month-heading > p { margin: 0 0 6px; color: #a183ae; font-size: 8px; letter-spacing: 1.2px; font-weight: 700; }
+.studonium-calendar-toolbar h2 { color: #76508b; font-size: 23px; }
+.studonium-calendar-controls button { border-color: #d8c1e6; box-shadow: 0 2px 0 #d9c7e544; }
+.studonium-calendar-weekdays { padding-top: 16px; }
+.studonium-calendar-weekdays span { padding: 5px 0; color: #92769f; }
+.studonium-calendar-weekdays span:nth-child(n + 6) { margin-inline: 3px; border-radius: 7px; background: #fcf2dc; color: #b0915d; }
+.studonium-calendar-days { gap: 5px; }
+.studonium-calendar .studonium-calendar-day { border-color: #eee3f3; background: #fffdfb; transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+.studonium-calendar .studonium-calendar-day.is-weekend:not(.is-selected):not(.is-outside) { background: #fff9ee; }
+.studonium-calendar .studonium-calendar-day.has-items:not(.is-selected):not(.is-outside) { background: #f9f3fd; border-color: #e2cfee; }
+.studonium-calendar .studonium-calendar-day.is-outside { background: #f7f3f8; color: #b4a3bf; border-color: #f0e9f3; }
+.studonium-calendar .studonium-calendar-day:hover { border-color: #b899cc; box-shadow: 0 3px 9px #8b60a21a; }
+.studonium-calendar .studonium-calendar-day.is-selected { border-color: #ad84c8; background: linear-gradient(145deg, #eaddf4, #f4eafb); box-shadow: inset 0 0 0 1px #b48bcd; }
+.studonium-calendar-day.is-today .studonium-calendar-number { background: linear-gradient(135deg, #a17dbc, #7d559c); color: #fff; box-shadow: 0 0 0 3px #f7e8c1; }
+.studonium-calendar-event-chip { border-radius: 6px; padding-block: 4px; }
+.studonium-calendar .studonium-calendar-plan-chip { border-left: 3px solid #b597cc; border-radius: 6px; background: #ebddf5; color: #856095; line-height: 1.5; }
+.studonium-calendar-legend { background: #fcf8ff; border-top-style: dashed; }
+.studonium-calendar-details { border-color: #e2d3e9; background: linear-gradient(160deg, #fffdfa, #fffafd); }
+.studonium-calendar-details-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; padding-bottom: 17px; border-bottom: 1px dashed #e2d2e8; }
+.studonium-calendar-details-ribbon .studonium-calendar-eyebrow { max-width: 110px; margin: 0; color: #a080ae; font-size: 8px; line-height: 1.9; }
+.studonium-calendar-date-tile { display: grid; place-items: center; flex-shrink: 0; width: 56px; padding: 7px; border: 1px solid #e1c58b; border-radius: 13px; background: #fff3d8; color: #b28c43; box-shadow: 0 3px 0 #e9d4a84d; transform: rotate(4deg); }
+.studonium-calendar-date-tile strong { font-size: 25px; line-height: 1.2; }
+.studonium-calendar-date-tile > span { margin-top: 2px; font-size: 8px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; }
+.studonium-calendar-details h2 { color: #795989; font-size: 18px; }
+.studonium-calendar-empty-art { border-color: #dac2e5; background: linear-gradient(135deg, #efe2f8, #fff1d2); color: #b89a56; }
+.studonium-calendar-add-day { border-style: solid; background: #f4eafa; box-shadow: 0 2px 0 #dcc5e94d; }
+.studonium-calendar-event-detail { box-shadow: 0 3px 12px #82528b06; }
+.studonium-calendar .studonium-plan-day-card { background: linear-gradient(135deg, #f8effe, #fffaff); }
+.studonium-calendar .studonium-plan-day-card button { display: inline-flex; align-items: center; gap: 7px; }
+@media (max-width: 700px) {
+  .studonium-calendar-intro { grid-template-columns: minmax(0, 1fr) 86px; gap: 15px 8px; padding: 21px 18px; border-radius: 21px; }
+  .studonium-calendar-artwork { width: 100px; }
+  .studonium-calendar-intro h1 { font-size: 31px; }
+  .studonium-calendar-intro > div > p:last-child { font-size: 11px; }
+  .studonium-calendar-intro > .studonium-calendar-primary { font-size: 11px; padding-inline: 13px; }
+  .studonium-calendar-month-summary { gap: 7px; margin-bottom: 18px; }
+  .studonium-calendar-month-summary > div { padding: 12px 10px; border-radius: 14px; }
+  .studonium-calendar-month-summary dt { flex-direction: column; align-items: flex-start; gap: 7px; font-size: 9px; }
+  .studonium-calendar-month-summary dt svg { width: 28px; height: 28px; padding: 5px; border-radius: 9px; }
+  .studonium-calendar-month-summary dd { font-size: 21px; }
+  .studonium-calendar-summary-study dd { font-size: 15px; }
+  .studonium-calendar-toolbar { padding: 18px 14px; gap: 15px; }
+  .studonium-calendar-toolbar h2 { font-size: 20px; }
+  .studonium-calendar-days { gap: 3px; }
+  .studonium-calendar .studonium-calendar-day { min-height: 86px; }
+  .studonium-calendar-details-ribbon .studonium-calendar-eyebrow { max-width: none; }
+}
+@media (max-width: 360px) {
+  .studonium-calendar-intro { grid-template-columns: minmax(0, 1fr) 64px; padding-inline: 15px; }
+  .studonium-calendar-intro h1 { font-size: 28px; }
+  .studonium-calendar-intro .studonium-calendar-eyebrow { font-size: 7px; letter-spacing: 1px; }
+  .studonium-calendar-month-summary > div { padding: 11px 8px; }
+  .studonium-calendar-summary-study dd { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .studonium-calendar .studonium-calendar-day { transition: none; } }

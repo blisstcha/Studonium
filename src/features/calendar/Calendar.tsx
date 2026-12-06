@@ -1,5 +1,6 @@
 import type { PlannerState } from '../planner/planner.types';
 import PlanDayCards from '../planner/PlanDayCards';
+import CalendarArtwork from './CalendarArtwork';
 import { formatDuration } from '../../shared/duration';
 import { useEffect, useState } from 'react';
 import {
@@ -16,6 +17,7 @@ import type { CalendarEvent } from './calendar.types';
 import { readEvents, writeEvents } from './calendar.storage';
 import EventEditor from './EventEditor';
 import './calendar.css';
+import './calendar.theme.css';
 import {
   formatReminder,
   formatReminderDate,
@@ -59,6 +61,11 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
   const days = getMonthDays(visibleMonth);
   const todayKey = dateKey(today);
   const selectedKey = dateKey(selectedDate);
+  const monthKey = dateKey(visibleMonth).slice(0, 7);
+  const monthEvents = events.filter((event) => event.date.startsWith(monthKey));
+  const monthExams = monthEvents.filter((event) => event.type === 'exam').length + planner.data.plans.filter((plan) => plan.examDate.startsWith(monthKey)).length;
+  const monthTasks = monthEvents.filter((event) => event.type === 'task' && !event.completed).length;
+  const monthStudy = planner.data.plans.reduce((sum, plan) => sum + plan.days.filter((day) => day.date.startsWith(monthKey) && !day.archived).reduce((minutes, day) => minutes + day.minutes, 0), 0);
 
   const selectedEvents = events
     .filter((event) => event.date === selectedKey)
@@ -192,6 +199,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
           </h1>
           <p>Un lugar para tus planes, tus metas y tus ratitos libres.</p>
         </div>
+        <CalendarArtwork />
 
         <button
           type="button"
@@ -211,19 +219,25 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
         </p>
       )}
 
+      <dl className="studonium-calendar-month-summary" aria-label={`Resumen de ${formatMonth(visibleMonth)}`}>
+        <div className="studonium-calendar-summary-exams"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3" /><path d="M8 3v4m8-4v4M4 10h16m-12 5h3" /></svg>Exámenes este mes</dt><dd>{monthExams}</dd></div>
+        <div className="studonium-calendar-summary-tasks"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5" /><path d="m8 12 3 3 5-6" /></svg>Tareas pendientes</dt><dd>{monthTasks}</dd></div>
+        <div className="studonium-calendar-summary-study"><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Estudio planificado</dt><dd>{formatDuration(monthStudy)}</dd></div>
+      </dl>
+
       <div className="studonium-calendar-layout">
         <section
           className="studonium-calendar-month"
           aria-labelledby="calendar-month-title"
         >
           <div className="studonium-calendar-toolbar">
-            <h2
+            <div className="studonium-calendar-month-heading"><p>TU MES, A TU RITMO</p><h2
               id="calendar-month-title"
               aria-live="polite"
               aria-atomic="true"
             >
               {formatMonth(visibleMonth)}
-            </h2>
+            </h2></div>
 
             <div className="studonium-calendar-controls">
               <button type="button" onClick={goToToday}>
@@ -277,6 +291,8 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
                 isToday ? 'is-today' : '',
                 isSelected ? 'is-selected' : '',
                 isOutside ? 'is-outside' : '',
+                day.getDay() === 0 || day.getDay() === 6 ? 'is-weekend' : '',
+                dayEvents.length + planItems.length > 0 ? 'has-items' : '',
               ].filter(Boolean).join(' ');
 
               return (
@@ -284,6 +300,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
                   key={key}
                   type="button"
                   className={classes}
+                  data-date={key}
                   aria-label={`${formatFullDate(day)}. ${dayEvents.length + planItems.length} elementos`}
                   aria-current={isToday ? 'date' : undefined}
                   aria-pressed={isSelected}
@@ -312,7 +329,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
                         className={`studonium-calendar-event-chip ${
                           event.completed ? 'is-completed' : ''
                         }`}
-                        style={{ borderLeftColor: event.color }}
+                        style={{ borderLeftColor: event.color, backgroundColor: `${event.color}1c` }}
                       >
                         <span
                           className="studonium-calendar-event-dot"
@@ -349,7 +366,10 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
           className="studonium-calendar-details"
           aria-labelledby="calendar-selected-title"
         >
-          <p className="studonium-calendar-eyebrow">UN VISTAZO A TU DÍA</p>
+          <div className="studonium-calendar-details-ribbon">
+            <p className="studonium-calendar-eyebrow">UN VISTAZO A TU DÍA</p>
+            <div className="studonium-calendar-date-tile" aria-hidden="true"><strong>{selectedDate.getDate()}</strong><span>{new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(selectedDate).replace('.', '')}</span></div>
+          </div>
 
           <div aria-live="polite" aria-atomic="true">
             <h2 id="calendar-selected-title">
