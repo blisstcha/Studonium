@@ -20,12 +20,15 @@ export function upcomingExams(events: CalendarEvent[], data: PlannerData, today:
   const consumed = new Set<string>();
   const exams: HomeExam[] = [];
   for (const plan of data.plans as LinkedPlan[]) {
+    if (plan.archived) continue;
     const linked = (events as LinkedEvent[]).filter((event) => event.type === 'exam' && (event.planId === plan.id || plan.calendarEventId === event.id || plan.eventId === event.id || event.id === plan.id));
     linked.forEach((event) => consumed.add(event.id));
-    if (plan.examDate < today) continue;
+    const event = linked[0];
+    const date = event?.date ?? plan.examDate;
+    if (date < today) continue;
     const total = planTotal(plan);
     const linkedSubject = typeof linked[0]?.subject === 'string' ? linked[0].subject : '';
-    exams.push({ id: `plan:${plan.id}`, name: plan.name, subject: plan.subject || linkedSubject, date: plan.examDate, color: plan.color ?? '#A78BCC', plan, event: linked[0], progress: Math.min(100, Math.floor(credited(data, plan.id) / total * 100)) });
+    exams.push({ id: `plan:${plan.id}`, name: event?.title ?? plan.name, subject: linkedSubject || plan.subject, date, color: event?.color ?? plan.color ?? '#A78BCC', plan, event, progress: total > 0 ? Math.min(100, Math.floor(credited(data, plan.id) / total * 100)) : 0 });
   }
   for (const event of events as LinkedEvent[]) if (event.type === 'exam' && event.date >= today && !consumed.has(event.id)) exams.push({ id: `event:${event.id}`, name: event.title, subject: typeof event.subject === 'string' ? event.subject : '', date: event.date, color: event.color, event });
   return exams.sort((a, b) => a.date.localeCompare(b.date) || (a.event?.startTime ?? '').localeCompare(b.event?.startTime ?? '') || a.name.localeCompare(b.name, 'es'));
@@ -41,12 +44,14 @@ export function agendaForDay(events: CalendarEvent[], today: string) {
 }
 export function todayStudyTargets(data: PlannerData, today: string) {
   return data.plans.flatMap((plan) => {
+    if (plan.archived) return [];
     const pending = dayPending(data, plan, today);
     return pending > 0 && plan.examDate >= today ? [{ plan, pending, title: topicsForRange(plan, credited(data, plan.id), pending).join(' · ') }] : [];
   }).sort((a, b) => a.plan.examDate.localeCompare(b.plan.examDate) || a.plan.name.localeCompare(b.plan.name, 'es'));
 }
 export function overdueStudyPlans(data: PlannerData, today: string) {
   return data.plans.flatMap((plan) => {
+    if (plan.archived) return [];
     const remaining = planTotal(plan) - credited(data, plan.id);
     if (plan.examDate < today || remaining <= 0) return [];
     const days = plan.days.filter((day) => !day.archived && day.date < today && dayPending(data, plan, day.date) > 0);
@@ -55,6 +60,11 @@ export function overdueStudyPlans(data: PlannerData, today: string) {
   }).sort((a, b) => a.plan.examDate.localeCompare(b.plan.examDate));
 }
 export function plannedMinutesToday(data: PlannerData, today: string): number {
-  return data.plans.reduce((sum, plan) => sum + plan.days.filter((day) => day.date === today && !day.archived).reduce((n, day) => n + day.minutes, 0), 0);
+  return data.plans.filter((plan) => !plan.archived).reduce((sum, plan) => {
+    const target = plan.days.find((day) => day.date === today && !day.archived);
+    if (!target) return sum;
+    const advanced = data.runs.filter((run) => run.planId === plan.id).reduce((amount, run) => amount + run.days.filter((day) => day.date !== today).reduce((n, day) => n + (day.allocations ?? []).filter((item) => item.date === today && item.revision === plan.scheduleRevision).reduce((credit, item) => credit + item.ms, 0), 0), 0);
+    return sum + Math.max(0, target.minutes * MINUTE - advanced) / MINUTE;
+  }, 0);
 }
 export { MINUTE };

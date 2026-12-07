@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PlannerState } from '../planner/planner.types';
 import type { FocusTimer } from '../focus/focus.timer';
 import { formatCountdown } from '../focus/focus.timer';
 import FocusPlanet, { getFocusPlanetStage } from '../focus/FocusPlanet';
+import FocusPlanetPicker from '../focus/FocusPlanetPicker';
+import type { WalletController } from '../shop/useWallet';
 import { studyBuckets } from '../profile/study.statistics';
 import { dayKey } from '../planner/planner.engine';
-import { reorganizePlan } from '../planner/planner.storage';
+import ReorganizePlanDialog from '../planner/ReorganizePlanDialog';
 import { formatReminder } from '../calendar/calendar.reminders';
 import { formatRemaining } from '../../shared/duration';
 import { agendaForDay, examCountdown, overdueStudyPlans, plannedMinutesToday, todayStudyTargets, upcomingExams } from './home.models';
@@ -25,6 +27,7 @@ interface HomeProps {
   onStudy: (id: string) => void;
   onOpenAgenda: (date?: string, eventId?: string) => void;
   onOpenPlan: (id: string) => void;
+  wallet: WalletController;
 }
 const DATE = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 function dateLabel(date: string) { return DATE.format(new Date(`${date}T12:00:00`)); }
@@ -37,13 +40,17 @@ function ExamRow({ exam, today, onOpenPlan, onOpenAgenda }: { exam: HomeExam; to
   </li>;
 }
 
-export default function Home({ planner, focus, planetId, onOpenFocus, onStudy, onOpenAgenda, onOpenPlan }: HomeProps) {
+export default function Home({ planner, focus, planetId, onOpenFocus, onStudy, onOpenAgenda, onOpenPlan, wallet }: HomeProps) {
   const { now, home, calendar, activity } = useHomeData();
   const today = dayKey(now);
   const [newTask, setNewTask] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [reorganizing, setReorganizing] = useState<string | null>(null);
+  const [choosingPlanet, setChoosingPlanet] = useState(false);
+  useEffect(() => {
+    if (focus?.phase === 'ready' || focus?.phase === 'completed') setChoosingPlanet(false);
+  }, [focus?.phase]);
   const exams = upcomingExams(calendar.events, planner.data, today);
   const agenda = agendaForDay(calendar.events, today);
   const tasks = home.data.tasks.filter((task) => task.date === today);
@@ -52,6 +59,7 @@ export default function Home({ planner, focus, planetId, onOpenFocus, onStudy, o
   const oldPlans = overdueStudyPlans(planner.data, today);
   const nextTarget = todayStudyTargets(planner.data, today)[0];
   const planned = plannedMinutesToday(planner.data, today);
+  const coveredByAdvance = !planner.error && planned === 0 && home.data.dailyGoalMinutes === null && planner.data.plans.some((plan) => !plan.archived && plan.days.some((day) => day.date === today && !day.archived));
   const goal = home.error ? null : home.data.dailyGoalMinutes ?? (planned > 0 && !planner.error ? planned : null);
   const studied = activity.error || planner.error ? null : studyBuckets(activity.sessions, planner.data.runs).get(today) ?? 0;
   const active = focus?.phase === 'running' || focus?.phase === 'paused';
@@ -80,13 +88,13 @@ export default function Home({ planner, focus, planetId, onOpenFocus, onStudy, o
       <section className="card studonium-home-card studonium-home-focus" aria-labelledby="home-focus-title">
         <div className="studonium-home-card-heading"><h2 id="home-focus-title"><HomeIcon name="focus" />Focus</h2>{active && <span className="studonium-home-session-state">{focus.phase === 'paused' ? 'En pausa' : 'En marcha'}</span>}</div>
         <div className="studonium-home-focus-summary">
-          <div className="studonium-home-focus-dial"><svg viewBox="0 0 280 280" className="studonium-focus-ring" aria-hidden="true"><circle className="studonium-focus-ring-track" cx="140" cy="140" r="120" /><circle className="studonium-focus-ring-progress" cx="140" cy="140" r="120" strokeDasharray={2 * Math.PI * 120} strokeDashoffset={2 * Math.PI * 120 * (1 - focusProgress / 100)} /></svg><FocusPlanet stage={getFocusPlanetStage(focusProgress)} planetId={planetId} /></div>
+          <button type="button" className="studonium-home-focus-dial studonium-home-planet-button" aria-label="Cambiar planeta de Focus" aria-haspopup="dialog" onClick={() => setChoosingPlanet(true)}><svg viewBox="0 0 280 280" className="studonium-focus-ring" aria-hidden="true"><circle className="studonium-focus-ring-track" cx="140" cy="140" r="120" /><circle className="studonium-focus-ring-progress" cx="140" cy="140" r="120" strokeDasharray={2 * Math.PI * 120} strokeDashoffset={2 * Math.PI * 120 * (1 - focusProgress / 100)} /></svg><FocusPlanet stage={getFocusPlanetStage(focusProgress)} planetId={planetId} /></button>
           <div><p>¡Gana experiencia estudiando!</p><span className="studonium-home-muted" aria-live="off">{active ? formatCountdown(focus.remainingMs) : focus?.phase === 'completed' ? 'Última sesión completada' : 'Sin sesión activa'}</span><button type="button" className="studonium-home-primary" onClick={onOpenFocus}>{active ? 'Continuar sesión' : 'Empezar Focus'}</button></div>
         </div>
         {nextTarget && !planner.error && <div className="studonium-home-next-target"><span>Siguiente objetivo de hoy</span><strong>{nextTarget.title}</strong><p>{nextTarget.plan.name} · {formatRemaining(nextTarget.pending)} pendientes</p><button type="button" className="studonium-home-text-button" onClick={() => active ? onOpenPlan(nextTarget.plan.id) : onStudy(nextTarget.plan.id)}>{active ? 'Ver objetivo' : 'Estudiar objetivo'}</button></div>}
       </section>
 
-      <DailyStudyCard studiedMs={studied} goal={goal} planned={planned} manualGoal={home.data.dailyGoalMinutes !== null} blocked={Boolean(home.error)} perform={perform} />
+      <DailyStudyCard studiedMs={studied} goal={goal} planned={planned} manualGoal={home.data.dailyGoalMinutes !== null} blocked={Boolean(home.error)} coveredByAdvance={coveredByAdvance} perform={perform} />
 
       <section className="card studonium-home-card studonium-home-tasks" aria-labelledby="home-tasks-title">
         <div className="studonium-home-card-heading"><h2 id="home-tasks-title"><HomeIcon name="tasks" />Tareas pendientes para hoy</h2><span className="studonium-home-task-count" aria-label={`${tasks.filter((task) => task.completed).length} de ${tasks.length} tareas completadas`}>{tasks.filter((task) => task.completed).length}/{tasks.length}</span></div>
@@ -101,9 +109,10 @@ export default function Home({ planner, focus, planetId, onOpenFocus, onStudy, o
         {oldTasks.length > 0 && <ul className="studonium-home-quick-list">{oldTasks.map((task) => <QuickTaskRow key={task.id} task={task} overdue perform={perform} />)}</ul>}
         {oldEvents.length > 0 && <ul className="studonium-home-overdue-list">{oldEvents.map((event) => <li key={event.id}><span className="studonium-home-origin origin-agenda">Agenda · {dateLabel(event.date)}</span><strong>{event.title}</strong><button type="button" className="studonium-home-text-button" aria-label={`Gestionar tarea de Agenda ${event.title}`} onClick={() => onOpenAgenda(event.date, event.id)}>Gestionar en Agenda</button></li>)}</ul>}
         {oldPlans.length > 0 && <ul className="studonium-home-overdue-list">{oldPlans.map(({ plan, pending, title, days }) => <li key={plan.id}><span className="studonium-home-origin origin-plan">Plan de examen · {days} {days === 1 ? 'objetivo' : 'objetivos'}</span><strong>{title}</strong><p>{plan.name} · {formatRemaining(pending)} pendientes</p><div className="studonium-home-actions"><button type="button" className="studonium-home-text-button" aria-label={`Ver plan atrasado de ${plan.name}`} onClick={() => onOpenPlan(plan.id)}>Ver plan</button><button type="button" className="studonium-home-secondary" aria-label={`Reorganizar pendientes de ${plan.name}`} onClick={() => setReorganizing(plan.id)}>Reorganizar pendientes</button></div>
-          {reorganizing === plan.id && <div className="studonium-home-reorganize" role="group" aria-label={`Confirmar reorganización de ${plan.name}`}><p>Se repartirá el tiempo pendiente desde hoy hasta el examen, conservando el estudio registrado.</p><div className="studonium-home-actions"><button type="button" className="studonium-home-primary" onClick={() => { if (perform(() => reorganizePlan(plan.id, dayKey(new Date())))) { setReorganizing(null); setMessage('Pendientes reorganizados. El estudio anterior se conserva.'); } }}>Confirmar reorganización</button><button type="button" className="studonium-home-secondary" onClick={() => setReorganizing(null)}>Cancelar</button></div></div>}
         </li>)}</ul>}
       </div>
     </section>}
+    {reorganizing && <ReorganizePlanDialog planId={reorganizing} onClose={() => setReorganizing(null)} onDone={() => setMessage('Pendientes reorganizados. El estudio anterior se conserva.')} />}
+    {choosingPlanet && <FocusPlanetPicker wallet={wallet} onClose={() => setChoosingPlanet(false)} />}
   </section>;
 }

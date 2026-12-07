@@ -7,7 +7,19 @@
 .studonium-planner-card { padding: 25px; margin: 20px 0; border: 1px solid #e4d6eb; border-radius: 22px; background: #fffdfa; min-width: 0; }
 .studonium-planner h2 { margin: 12px 0; color: #7e5991; font-size: 22px; letter-spacing: -.5px; }
 .studonium-planner h3 { color: #8d6a9c; font-size: 16px; }
-.studonium-planner-form { display: grid; gap: 18px; }
+.studonium-planner-form { display: grid; gap: 18px; scroll-margin-top: 20px; }
+.studonium-planner-original-start { display: grid; gap: 7px; align-content: start; padding: 13px; border: 1px solid #e5d6ec; border-radius: 12px; background: #f7effa; color: #9474a3; }
+.studonium-planner-original-start > span { font-size: 11px; }
+.studonium-planner-original-start strong { color: #805c95; font-size: 13px; }
+.studonium-planner-original-start small { font-size: 10px; line-height: 1.7; }
+.studonium-planner .studonium-planner-preserved-study { margin: 0; padding: 12px 14px; border: 1px solid #dce5d2; border-radius: 12px; background: #f2f6ec; color: #82916f; font-size: 11px; }
+.studonium-planner .studonium-planner-link-change { padding: 12px 14px; border: 1px solid #e8d8ba; border-radius: 12px; background: #fff6e6; color: #a18456; font-size: 11px; }
+.studonium-planner .studonium-planner-focus-running { margin: 12px 0; padding: 12px 14px; border: 1px solid #e8d8ba; border-radius: 12px; background: #fff6e6; color: #a18456; font-size: 11px; }
+.studonium-planner-exam-link { display: grid; gap: 8px; }
+.studonium-planner-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+.studonium-planner-filters button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 14px; border: 1px solid #dfcde9; border-radius: 12px; background: #fffafc; color: #9874a8; font: inherit; font-size: 12px; }
+.studonium-planner-filters button[aria-pressed="true"] { border-color: #b898ca; background: #eee0f6; color: #7d5391; }
+.studonium-planner-filters button > span { padding: 2px 6px; border-radius: 7px; background: #f8f0fc; font-size: 10px; }
 .studonium-planner-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .studonium-planner label { display: grid; gap: 8px; color: #9675a3; font-size: 12px; min-width: 0; }
 .studonium-planner input, .studonium-planner select, .studonium-duration-field input, .studonium-duration-field select { min-width: 0; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #ddcce7; border-radius: 11px; background: #fffaff; color: #79598a; font: inherit; font-size: 14px; }

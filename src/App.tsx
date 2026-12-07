@@ -71,13 +71,14 @@ export default function App() {
   const [focusSnapshot, setFocusSnapshot] = useState<FocusTimer | null>(null);
   const [calendarTarget, setCalendarTarget] = useState<{ date: string; eventId?: string } | null>(null);
   const [planTarget, setPlanTarget] = useState('');
+  const [examTarget, setExamTarget] = useState('');
   const [inventoryRequest, setInventoryRequest] = useState(0);
   function openAgenda(date?: string, eventId?: string) {
     setCalendarTarget(date ? { date, eventId } : null);
     setActivePage('calendar'); setNotice(''); document.getElementById('inicio')?.focus();
   }
   function openPlan(id: string) {
-    setPlanTarget(id); setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus();
+    setExamTarget(''); setPlanTarget(id); setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus();
   }
   useEffect(() => {
     if (!planner.error && selectedPlanId && !planner.data.plans.some((plan) => plan.id === selectedPlanId)) {
@@ -95,7 +96,12 @@ export default function App() {
     setNotice('');
     document.getElementById('inicio')?.focus();
   }
-  function openPlanner() { setPlanTarget(''); setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus(); }
+  function openPlanner(eventId?: string) {
+    const linked = eventId ? planner.data.plans.find((plan) => plan.calendarEventId === eventId) : undefined;
+    setPlanTarget(linked?.id ?? '');
+    setExamTarget(linked ? '' : eventId ?? '');
+    setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus();
+  }
   const wallet = useWallet();
   const [shopCategory, setShopCategory] = useState<ShopCategory>('coins');
 
@@ -187,7 +193,7 @@ export default function App() {
               <span>{item.label}</span>
               {item.name === 'social' && <span className="soon-dot" />}
             </button>
-            {item.name === 'calendar' && <button type="button" className="nav-plan-link" aria-label="Plan personalizado para examen" aria-current={activePage === 'planner' ? 'page' : undefined} onClick={openPlanner}><span aria-hidden="true">✧</span><span>Plan para examen</span></button>}
+            {item.name === 'calendar' && <button type="button" className="nav-plan-link" aria-label="Plan personalizado para examen" aria-current={activePage === 'planner' ? 'page' : undefined} onClick={() => openPlanner()}><span aria-hidden="true">✧</span><span>Plan para examen</span></button>}
             </Fragment>
           ))}
         </nav>
@@ -229,13 +235,13 @@ export default function App() {
         <CalendarReminders />
         {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} onOpenFocus={openFocus} />}
         {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} inventoryRequest={inventoryRequest} />}
-        {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => openAgenda()} targetPlanId={planTarget} />}
+        {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => openAgenda()} targetPlanId={planTarget} targetExamId={examTarget} focusRunning={focusSnapshot?.phase === 'running'} />}
         {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} target={calendarTarget} />}
         <div hidden={activePage !== 'focus'}>
-          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} onTimerChange={setFocusSnapshot} planetId={wallet.equippedPlanetId} />
+          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} onTimerChange={setFocusSnapshot} planetId={wallet.equippedPlanetId} wallet={wallet} />
         </div>
 
-        {activePage === 'home' && <Home planner={planner} focus={focusSnapshot} planetId={wallet.equippedPlanetId} onOpenFocus={openFocus} onStudy={studyPlan} onOpenAgenda={openAgenda} onOpenPlan={openPlan} />}
+        {activePage === 'home' && <Home planner={planner} focus={focusSnapshot} planetId={wallet.equippedPlanetId} onOpenFocus={openFocus} onStudy={studyPlan} onOpenAgenda={openAgenda} onOpenPlan={openPlan} wallet={wallet} />}
 
       </main>
 

@@ -1,0 +1,53 @@
+.studonium-focus-planet-button {
+  position: absolute;
+  inset: 20%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.studonium-focus-planet-button > .studonium-focus-planet { inset: 0; }
+.studonium-focus-planet-button:focus-visible { outline: 3px solid #a87cc0; outline-offset: 7px; }
+.studonium-focus-planet-button:hover { background: radial-gradient(circle, #eadbf45c, transparent 70%); }
+.studonium-focus-planet-change-mark {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #dfc9ea;
+  border-radius: 50%;
+  background: #fffaf5;
+  color: #a17bb4;
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: 0 2px 6px #7955890a;
+}
+.studonium-focus-planet-picker {
+  width: min(475px, calc(100% - 24px));
+  max-height: calc(100dvh - 30px);
+  margin: auto;
+  padding: 22px;
+  overflow-y: auto;
+  border: 1px solid #d5bee5;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 10% 0, #f1e4fa, transparent 65%), #fffbf6;
+  color: #8f709d;
+  box-shadow: 0 20px 70px #50346933;
+}
+.studonium-focus-planet-picker::backdrop { background: #3e285266; backdrop-filter: blur(3px); }
+.studonium-focus-planet-picker > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.studonium-focus-planet-picker h2 { margin: 0; color: #79558e; font-size: 22px; }
+.studonium-focus-planet-picker > p { margin: 11px 0 18px; font-size: 12px; line-height: 1.7; }
+.studonium-focus-planet-picker-close { display: grid; place-items: center; flex-shrink: 0; width: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 50%; background: #efe3f6; color: #9977a9; font-size: 24px; }
+.studonium-focus-planet-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; }
+.studonium-focus-planet-options > button { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 12px 8px; border: 1px solid #e0cfe9; border-radius: 16px; background: #fffafc; color: #946ba6; }
+.studonium-focus-planet-options > button[aria-pressed="true"] { border-color: #b48bcc; background: #f1e5f9; box-shadow: inset 0 0 0 1px #cfb3df; }
+.studonium-focus-planet-options > button:disabled { opacity: .5; cursor: not-allowed; }
+.studonium-focus-planet-options img { width: min(100%, 83px); height: 83px; object-fit: contain; }
+.studonium-focus-planet-options strong { font-size: 12px; line-height: 1.5; }
+.studonium-focus-planet-options span { font-size: 10px; }
+.studonium-focus-planet-picker-error { padding: 10px; border: 1px solid #e6c8cf; border-radius: 11px; background: #fff1f4; color: #a66e82; }
+@media (max-width: 700px) { .studonium-focus-planet-picker { padding: 18px; } .studonium-focus-planet-picker-close { width: 44px; min-height: 44px; } }

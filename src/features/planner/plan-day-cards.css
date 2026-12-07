@@ -1,0 +1,4 @@
+.studonium-plan-day-card.is-history { border-left-style: dashed; }
+.studonium-plan-day-card.is-history .studonium-plan-badge { color: #947a9d; }
+.studonium-plan-day-card .studonium-plan-manage { margin: 8px 0 0 7px; background: #fffafd; }
+@media (max-width: 700px) { .studonium-plan-day-card .studonium-plan-manage { margin-left: 0; } }

@@ -8,6 +8,50 @@ const minute = 60000;
 const event = (overrides = {}) => ({ id: 'event', title: 'Física', description: '', type: 'exam', date: '2027-03-29', allDay: true, startTime: '10:00', endTime: '11:00', completed: false, color: '#A78BCC', ...overrides });
 const plan = (overrides = {}) => ({ id: 'plan', name: 'Física', subject: 'Mecánica', startDate: '2027-03-26', examDate: '2027-03-29', dailyMinutes: 40, weekdays: [0,1,2,3,4,5,6], topics: [{id:'topic',name:'Dinámica',minutes:120}], days: ['26','27','28'].map(day => ({date:`2027-03-${day}`,minutes:40})), ...overrides });
 
+test('el examen vinculado es la fuente de fecha, asignatura, nombre y color en Inicio', () => {
+  const p = plan({ calendarEventId: 'linked' });
+  const e = event({id:'linked', title:'Física aplazada', date:'2027-03-30', subject:'Óptica', color:'#86ABD3', planId:p.id});
+  const result = upcomingExams([e], {plans:[p],runs:[]}, '2027-03-29');
+  assert.equal(result.length, 1);
+  assert.equal(result[0].name, e.title);
+  assert.equal(result[0].date, e.date);
+  assert.equal(result[0].subject, e.subject);
+  assert.equal(result[0].color, e.color);
+  assert.equal(result[0].plan.id, p.id);
+});
+
+test('archivar un plan conserva su examen y excluye sus objetivos activos de Inicio', () => {
+  const p = plan({archived:true,calendarEventId:'linked'});
+  const e = event({id:'linked',planId:p.id});
+  const data = {plans:[p],runs:[]};
+  const exams = upcomingExams([e], data, '2027-03-27');
+  assert.equal(exams.length, 1);
+  assert.equal(exams[0].plan, undefined);
+  assert.equal(exams[0].progress, undefined);
+  assert.equal(todayStudyTargets(data, '2027-03-27').length, 0);
+  assert.equal(overdueStudyPlans(data, '2027-03-27').length, 0);
+  assert.equal(plannedMinutesToday(data, '2027-03-27'), 0);
+});
+
+test('el objetivo de hoy descuenta lo adelantado otros días sin quitar el estudio real de hoy', () => {
+  const p = plan({scheduleRevision:'revision',days:[{date:'2027-03-27',minutes:20}]});
+  const data = {plans:[p],runs:[{id:'advance',planId:p.id,creditMode:'advance',days:[{date:'2027-03-26',studiedMs:10*minute,creditedMs:10*minute,allocations:[{date:'2027-03-27',ms:10*minute,revision:'revision'}]}]}]};
+  assert.equal(plannedMinutesToday(data, '2027-03-27'), 10);
+  data.runs.push({id:'today',planId:p.id,days:[{date:'2027-03-27',studiedMs:10*minute,creditedMs:10*minute,allocations:[{date:'2027-03-27',ms:10*minute,revision:'revision'}]}]});
+  assert.equal(plannedMinutesToday(data, '2027-03-27'), 10);
+  data.runs.pop();
+  data.runs[0].days[0].allocations[0].ms = 20*minute;
+  data.runs[0].days[0].creditedMs = 20*minute;
+  data.runs[0].days[0].studiedMs = 20*minute;
+  assert.equal(plannedMinutesToday(data, '2027-03-27'), 0);
+});
+
+test('adelantos de un reparto anterior no se descuentan dos veces tras reorganizar', () => {
+  const p = plan({scheduleRevision:'new',days:[{date:'2027-03-27',minutes:10}]});
+  const data = {plans:[p],runs:[{id:'advance',planId:p.id,days:[{date:'2027-03-26',studiedMs:20*minute,creditedMs:20*minute,allocations:[{date:'2027-03-27',ms:20*minute,revision:'old'}]}]}]};
+  assert.equal(plannedMinutesToday(data, '2027-03-27'), 10);
+});
+
 test('exámenes ordenados; solo se deduplican los vinculados y solo los planes tienen progreso', () => {
   const p = plan({ calendarEventId: 'linked' });
   const data = { plans: [p], runs: [{id:'run',planId:p.id,days:[{date:'2027-03-26',studiedMs:30*minute,creditedMs:30*minute}]}] };

@@ -1,0 +1,13 @@
+.studonium-reorganize-dialog { width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 28px); margin: auto; padding: 24px; overflow-y: auto; border: 1px solid #d5bee3; border-radius: 24px; background: #fffbf8; color: #9475a3; box-shadow: 0 20px 70px #50346933; }
+.studonium-reorganize-dialog::backdrop { background: #3e285266; backdrop-filter: blur(3px); }
+.studonium-reorganize-dialog > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.studonium-reorganize-dialog header p { margin: 0 0 7px; color: #a68bb5; font-size: 9px; font-weight: 750; letter-spacing: 1px; }
+.studonium-reorganize-dialog h2 { margin: 0; color: #78518e; font-size: 23px; overflow-wrap: anywhere; }
+.studonium-reorganize-close { flex-shrink: 0; width: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 50%; background: #f0e5f6; color: #a082af; font-size: 24px; }
+.studonium-reorganize-dialog > p { margin: 13px 0; font-size: 12px; line-height: 1.8; }
+.studonium-reorganize-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.studonium-reorganize-summary > div { min-width: 0; padding: 12px; border: 1px solid #e6d6ee; border-radius: 13px; background: #f7effc; }
+.studonium-reorganize-summary span { display: block; color: #a48ab0; font-size: 10px; }
+.studonium-reorganize-summary strong { display: block; margin-top: 6px; color: #8e68a1; font-size: 16px; overflow-wrap: anywhere; }
+.studonium-reorganize-dialog > footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+@media (max-width: 700px) { .studonium-reorganize-dialog { padding: 18px; } .studonium-reorganize-summary { gap: 7px; } .studonium-reorganize-summary > div { padding: 9px; } .studonium-reorganize-summary strong { font-size: 14px; } .studonium-reorganize-close { width: 44px; min-height: 44px; } }

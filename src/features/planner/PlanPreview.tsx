@@ -9,6 +9,13 @@ const PAGE_SIZE = 14;
 const DATE_FORMAT = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 function dateLabel(date: string) { return DATE_FORMAT.format(new Date(`${date}T12:00:00`)); }
 
+export function pendingPreviewDays(days: PlanDay[]): PlanDay[] {
+  return days.flatMap((day) => {
+    const minutes = Math.max(0, day.minutes - (day.creditBaseMs ?? 0) / MINUTE);
+    return minutes > 0.000001 ? [{ ...day, minutes }] : [];
+  });
+}
+
 function PreviewPager({ page, pages, days, onChange, position }: { page: number; pages: number; days: PlanDay[]; onChange: (page: number) => void; position: string }) {
   if (pages <= 1) return null;
   return (
@@ -22,19 +29,20 @@ function PreviewPager({ page, pages, days, onChange, position }: { page: number;
   );
 }
 
-export default function PlanPreview({ plan, days }: { plan: ExamPlan; days: PlanDay[] }) {
+export default function PlanPreview({ plan, days, intent = 'create', initialOffsetMs = 0 }: { plan: ExamPlan; days: PlanDay[]; intent?: 'create' | 'edit' | 'reorganize'; initialOffsetMs?: number }) {
   const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(days.length / PAGE_SIZE));
+  const displayDays = useMemo(() => intent === 'create' ? days : pendingPreviewDays(days), [days, intent]);
+  const pages = Math.max(1, Math.ceil(displayDays.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const start = current * PAGE_SIZE;
   const items = useMemo(() => {
-    let offset = 0;
-    return days.map((day) => { const item = { day, offset }; offset += day.minutes * MINUTE; return item; });
-  }, [days]);
+    let offset = initialOffsetMs;
+    return displayDays.map((day) => { const item = { day, offset }; offset += day.minutes * MINUTE; return item; });
+  }, [displayDays, initialOffsetMs]);
   return (
     <div className="studonium-plan-preview">
-      <p className="studonium-preview-range" role="status">Mostrando {days.length ? start + 1 : 0}–{Math.min(start + PAGE_SIZE, days.length)} de {days.length} días de estudio.</p>
-      <PreviewPager page={current} pages={pages} days={days} onChange={setPage} position="superior" />
+      <p className="studonium-preview-range" role="status">Mostrando {displayDays.length ? start + 1 : 0}–{Math.min(start + PAGE_SIZE, displayDays.length)} de {displayDays.length} días {intent === 'create' ? 'de estudio' : 'con estudio pendiente'}.</p>
+      <PreviewPager page={current} pages={pages} days={displayDays} onChange={setPage} position="superior" />
       <ol className="studonium-planner-preview" start={start + 1}>
         {items.slice(start, start + PAGE_SIZE).map(({ day, offset }) => <li key={day.date} style={{ borderTopColor: getPlanColor(plan) }}>
           <strong><time dateTime={day.date}>{dateLabel(day.date)}</time></strong>
@@ -42,8 +50,8 @@ export default function PlanPreview({ plan, days }: { plan: ExamPlan; days: Plan
           <span className="studonium-preview-topics">{topicsForRange(plan, offset, day.minutes * MINUTE).join(' → ')}</span>
         </li>)}
       </ol>
-      <PreviewPager page={current} pages={pages} days={days} onChange={setPage} position="inferior" />
-      <p className="studonium-planner-help">Se añadirán los {days.length} objetivos a tu agenda al guardar el plan.</p>
+      <PreviewPager page={current} pages={pages} days={displayDays} onChange={setPage} position="inferior" />
+      <p className="studonium-planner-help">{intent === 'create' ? 'Se añadirán los ' + displayDays.length + ' objetivos a tu agenda al guardar el plan.' : 'Este reparto muestra solo el tiempo pendiente y se aplicará al confirmar. El estudio anterior se conserva.'}</p>
     </div>
   );
 }

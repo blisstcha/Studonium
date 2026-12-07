@@ -42,6 +42,13 @@
 .studonium-focus-settings .studonium-focus-plan-summary { margin: 12px 0 16px; padding: 12px; font-size: 11px; }
 .studonium-focus-settings .studonium-focus-plan-summary p { margin: 5px 0 0; }
 .studonium-focus-settings > p:not(.studonium-focus-eyebrow) { color: #89778f; font-size: 12px; line-height: 1.7; }
+.studonium-focus-credit-mode { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.studonium-focus-credit-mode legend { margin-bottom: 8px; color: #8d6a9c; font-size: 11px; font-weight: 650; }
+.studonium-focus-credit-mode > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.studonium-focus-credit-mode label { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px; border: 1px solid #e1d1eb; border-radius: 11px; background: #fcf8ff; color: #9774a7; font-size: 10px; }
+.studonium-focus-credit-mode label:has(input:checked) { border-color: #c4a4d8; background: #eee1f8; color: #805592; }
+.studonium-focus-credit-mode input { flex-shrink: 0; width: 14px; height: 14px; margin: 0; accent-color: #a07cb6; }
+.studonium-focus-credit-mode p { margin: 8px 0 0; color: #a18aaa; font-size: 10px; line-height: 1.7; }
 .studonium-focus-duration-label { display: block; margin: 0 0 9px; font-size: 12px; font-weight: 700; color: #7f648d; }
 .studonium-focus-duration-controls { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 15px; }
 .studonium-focus button:disabled { opacity: .5; cursor: not-allowed; }

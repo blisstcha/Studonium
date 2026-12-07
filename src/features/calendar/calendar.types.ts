@@ -12,6 +12,9 @@ export interface CalendarEvent {
   color: string;
   completed: boolean;
   reminderSeconds?: number | null;
+  subject?: string;
+  planId?: string;
+  planGenerated?: boolean;
 }
 
 export const EVENT_LABELS: Record<EventType, string> = {

@@ -1,0 +1,32 @@
+.studonium-calendar-view-switch { display: inline-flex; gap: 5px; margin: 0 0 16px; padding: 4px; border: 1px solid #e0cfe9; border-radius: 13px; background: #f0e7f7; }
+.studonium-calendar-view-switch button { min-width: 90px; min-height: 39px; padding: 8px 15px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #9474a4; font-size: 12px; font-weight: 700; }
+.studonium-calendar-view-switch button[aria-pressed="true"] { border-color: #ddc9e8; background: #fffaff; color: #76528e; box-shadow: 0 2px 6px #7955890a; }
+.studonium-calendar-week-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 15px; }
+.studonium-calendar-week-day { min-width: 0; padding: 13px; border: 1px solid #e8dbef; border-radius: 15px; background: #fffcfa; color: #8d709f; text-align: left; }
+.studonium-calendar-week-day.is-selected { border-color: #b48bcd; background: #f5ebfc; box-shadow: inset 0 0 0 1px #dcc2ec; }
+.studonium-calendar-week-day.is-today .studonium-calendar-week-date > strong { color: #87629b; }
+.studonium-calendar-week-date { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 9px; }
+.studonium-calendar-week-date > strong { color: #79578d; font-size: 13px; text-transform: capitalize; }
+.studonium-calendar-week-date > span { color: #a18aaa; font-size: 10px; }
+.studonium-calendar-week-workload { display: block; margin-top: 8px; padding: 5px 7px; border-radius: 7px; background: #fcf1d8; color: #a08350; font-size: 10px; line-height: 1.6; }
+.studonium-calendar-week-items { display: grid; gap: 7px; margin-top: 9px; }
+.studonium-calendar-week-item { display: block; min-width: 0; padding: 4px 0 4px 8px; border-left: 3px solid #c8a9dd; border-radius: 2px; }
+.studonium-calendar-week-item > strong { display: block; color: #8a679b; font-size: 11px; font-weight: 650; line-height: 1.6; overflow-wrap: anywhere; }
+.studonium-calendar-week-item > small { display: block; margin-top: 2px; color: #a78bb1; font-size: 10px; line-height: 1.6; }
+.studonium-calendar-week-item.is-completed > strong { text-decoration: line-through; opacity: .7; }
+.studonium-calendar-week-item.is-history { opacity: .6; border-left-style: dashed; }
+.studonium-calendar-week-empty, .studonium-calendar-week-more { color: #ad97b7; font-size: 10px; line-height: 1.7; }
+.studonium-calendar-daily-study { margin: 12px 0 15px; padding: 11px; border: 1px solid #e9dac0; border-radius: 11px; background: #fff6e3; color: #a28656; font-size: 11px; line-height: 1.7; }
+.studonium-calendar-daily-study > strong { color: #9c7a46; }
+.studonium-calendar-daily-study > span { display: block; color: #ab946e; }
+.studonium-calendar-event-subject { margin: 3px 0 5px; color: #a286af; font-size: 11px; }
+.studonium-calendar-plan-link { display: inline-flex; align-items: center; min-height: 36px; margin-top: 8px; padding: 7px 10px; border: 1px solid #e1cce9; border-radius: 9px; background: #f3e8fa; color: #9975aa; font-size: 10px; font-weight: 700; }
+.studonium-calendar .studonium-calendar-plan-chip.is-history { opacity: .55; border-left-style: dashed; background: #f3edf6 !important; color: #a28fae; }
+.studonium-calendar-confirm-preview { margin: 12px 0; padding: 15px; border: 1px solid #decae8; border-radius: 13px; background: #f7effc; color: #94729f; font-size: 12px; line-height: 1.7; }
+.studonium-calendar-confirm-preview h3 { margin: 0 0 8px; color: #805c95; font-size: 15px; }
+.studonium-calendar-confirm-preview > p { margin: 6px 0; }
+.studonium-calendar-confirm-preview .studonium-calendar-actions { margin-top: 12px; }
+.studonium-calendar-preview-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 180px; margin: 10px 0; padding: 0; overflow-y: auto; list-style: none; }
+.studonium-calendar-preview-days li { padding: 7px; border: 1px solid #e7d8ed; border-radius: 8px; background: #fffcff; color: #a085ab; font-size: 10px; }
+.studonium-calendar-preview-days strong { display: block; color: #94729f; font-size: 11px; }
+@media (max-width: 700px) { .studonium-calendar-week-list { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px; } .studonium-calendar-week-day { padding: 12px; } .studonium-calendar-view-switch button { min-height: 43px; } .studonium-calendar-preview-days { grid-template-columns: minmax(0, 1fr); } }

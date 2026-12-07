@@ -4,10 +4,12 @@ import { FOCUS_MINUTE_STEP, formatCountdown, MAX_FOCUS_MINUTES, MIN_FOCUS_MINUTE
 import type { FocusTimer } from './focus.timer';
 import { useTrackedFocus } from './useTrackedFocus';
 import FocusPlanet, { getFocusPlanetStage } from './FocusPlanet';
+import FocusPlanetPicker from './FocusPlanetPicker';
 import { getPlanet } from '../planets/planets.catalog';
+import type { WalletController } from '../shop/useWallet';
 import type { StudySession } from '../profile/activity.storage';
-import type { PlannerState } from '../planner/planner.types';
-import { credited, dayKey, dayPending, MINUTE, topicsForRange } from '../planner/planner.engine';
+import type { CreditMode, PlannerState } from '../planner/planner.types';
+import { credited, dayKey, dayPending, MINUTE, planTotal, topicsForRange } from '../planner/planner.engine';
 import { formatDuration, formatRemaining } from '../../shared/duration';
 import './focus.css';
 import '../planner/planner.css';
@@ -26,12 +28,18 @@ interface FocusProps {
   onSelectPlan: (id: string) => void;
   onBusyChange: (busy: boolean) => void;
   planetId: string;
+  wallet: WalletController;
   onTimerChange?: (timer: FocusTimer) => void;
 }
-export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange, planetId, onTimerChange }: FocusProps) {
+export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange, planetId, wallet, onTimerChange }: FocusProps) {
   const [minutesInput, setMinutesInput] = useState('30');
   const [confirmReset, setConfirmReset] = useState(false);
-  const tracked = useTrackedFocus(onSessionCompleted);
+  const [planetPickerOpen, setPlanetPickerOpen] = useState(false);
+  const [creditMode, setCreditMode] = useState<CreditMode>('daily');
+  const tracked = useTrackedFocus((session) => {
+    setPlanetPickerOpen(false);
+    onSessionCompleted(session);
+  });
   const { timer, warning: historyWarning } = tracked;
   useEffect(() => { onTimerChange?.(timer); }, [timer, onTimerChange]);
   const minutes = Number(minutesInput);
@@ -48,10 +56,15 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
   const run = planner.data.runs.find((item) => item.id === tracked.runId);
   const runCredit = run?.days.reduce((sum, day) => sum + day.creditedMs, 0) ?? 0;
   const runExtra = run?.days.reduce((sum, day) => sum + day.studiedMs - day.creditedMs, 0) ?? 0;
-  const pending = selectedPlan ? dayPending(planner.data, selectedPlan, today) : 0;
+  const availablePlans = planner.data.plans.filter((plan) => !plan.archived && plan.examDate > today && planTotal(plan) > credited(planner.data, plan.id));
+  const modePlans = availablePlans.filter((plan) => creditMode === 'advance' || dayPending(planner.data, plan, today) > 0);
+  const totalPending = selectedPlan ? Math.max(0, planTotal(selectedPlan) - credited(planner.data, selectedPlan.id)) : 0;
+  const pending = selectedPlan ? creditMode === 'advance' ? totalPending : dayPending(planner.data, selectedPlan, today) : 0;
+  const nextTopics = selectedPlan ? topicsForRange(selectedPlan, credited(planner.data, selectedPlan.id), Math.min(pending, minutes * MINUTE)).join(' → ') : '';
+  const selectionAvailable = !selectedPlanId || modePlans.some((plan) => plan.id === selectedPlanId);
   function beginSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (tracked.begin(minutes, selectedPlanId || null)) setConfirmReset(false);
+    if (tracked.begin(minutes, selectedPlanId || null, creditMode)) setConfirmReset(false);
   }
   function resetSession() { if (tracked.reset()) { setMinutesInput(String(timer.durationMs / MINUTE)); setConfirmReset(false); } }
   return (
@@ -82,7 +95,10 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
                 strokeDasharray={circumference}
                 strokeDashoffset={circumference * (1 - progress / 100)} />
             </svg>
-            <FocusPlanet stage={planetStage} planetId={planet.id} />
+            <button type="button" className="studonium-focus-planet-button" aria-label={`Cambiar planeta de Focus. Actual: ${planet.name}`} title="Cambiar planeta" aria-haspopup="dialog" onClick={() => setPlanetPickerOpen(true)}>
+              <FocusPlanet stage={planetStage} planetId={planet.id} />
+              <span className="studonium-focus-planet-change-mark" aria-hidden="true">↻</span>
+            </button>
             <span className="studonium-focus-spark spark-right" aria-hidden="true">✧</span>
           </div>
 
@@ -128,15 +144,19 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
 
         <aside className="studonium-focus-side">
           <form className="studonium-focus-settings" onSubmit={beginSession}>
-            {planner.data.plans.length > 0 && <label className="studonium-focus-plan-select">Plan de estudio<select value={selectedPlanId} disabled={locked} onChange={(e) => onSelectPlan(e.target.value)}><option value="">Estudio libre</option>{planner.data.plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · Hoy: {formatRemaining(dayPending(planner.data, plan, today))} pendiente</option>)}</select></label>}
-            {selectedPlan && <div className="studonium-focus-plan-summary"><strong>{selectedPlan.name}</strong><p>Hoy queda {formatRemaining(pending)} · {topicsForRange(selectedPlan, credited(planner.data, selectedPlan.id), pending).join(' → ')}</p>{locked && <p>Esta sesión: {formatDuration(Math.floor(runCredit / MINUTE))} al plan{runExtra > 0 && ` · ${formatDuration(Math.floor(runExtra / MINUTE))} de estudio extra`}.</p>}{pending > 0 && pending < MIN_FOCUS_MINUTES * MINUTE && <p>Puedes completar lo pendiente durante una sesión de 10 min. Si paras antes, el tiempo efectivo también queda guardado.</p>}</div>}
+            {(availablePlans.length > 0 || selectedPlan) && <>
+              <label className="studonium-focus-plan-select">Plan de estudio<select value={selectedPlanId} disabled={locked} onChange={(e) => onSelectPlan(e.target.value)}><option value="">Estudio libre</option>{modePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · {creditMode === 'advance' ? 'Plan' : 'Hoy'}: {formatRemaining(creditMode === 'advance' ? planTotal(plan) - credited(planner.data, plan.id) : dayPending(planner.data, plan, today))} pendiente</option>)}{selectedPlan && !modePlans.some((plan) => plan.id === selectedPlan.id) && <option value={selectedPlan.id} disabled>{selectedPlan.name} · {locked ? 'Sesión en curso' : 'Sin estudio disponible'}</option>}</select></label>
+              <fieldset className="studonium-focus-credit-mode"><legend>Al estudiar un plan</legend><div><label><input type="radio" name="focus-credit-mode" value="daily" checked={creditMode === 'daily'} disabled={locked} onChange={() => setCreditMode('daily')} /><span>Repaso extra</span></label><label><input type="radio" name="focus-credit-mode" value="advance" checked={creditMode === 'advance'} disabled={locked} onChange={() => setCreditMode('advance')} /><span>Adelantar el plan</span></label></div><p>{creditMode === 'daily' ? 'Cumple el objetivo de hoy; el tiempo que sobre cuenta como repaso.' : 'Avanza los temas pendientes, incluidos los de próximos días.'}</p></fieldset>
+            </>}
+            {selectedPlan && <div className="studonium-focus-plan-summary"><strong>{selectedPlan.name}</strong><p>{creditMode === 'advance' ? 'Pendiente del plan' : 'Hoy queda'}: {formatRemaining(pending)}{nextTopics && ` · ${nextTopics}`}</p>{locked && <p>Esta sesión: {formatDuration(Math.floor(runCredit / MINUTE))} al plan{runExtra > 0 && ` · ${formatDuration(Math.floor(runExtra / MINUTE))} de estudio extra`}.</p>}{pending > 0 && pending < MIN_FOCUS_MINUTES * MINUTE && <p>Puedes completar lo pendiente durante una sesión de 10 min. Si paras antes, el tiempo efectivo también queda guardado.</p>}</div>}
+            {!locked && !selectionAvailable && <p className="studonium-focus-help" role="status">Este plan no tiene estudio disponible en esta modalidad. Elige otro plan, estudio libre o «Adelantar el plan».</p>}
             {planner.error && <p role="alert" className="studonium-planner-error">{planner.error}</p>}
             <label className="studonium-focus-duration-label" htmlFor="focus-minutes">Duración de la sesión</label>
             <div className="studonium-focus-duration-controls">
               <select id="focus-minutes" value={minutesInput} disabled={locked} onChange={(event) => setMinutesInput(event.target.value)}>{Array.from({ length: (MAX_FOCUS_MINUTES - MIN_FOCUS_MINUTES) / FOCUS_MINUTE_STEP + 1 }, (_, index) => MIN_FOCUS_MINUTES + index * FOCUS_MINUTE_STEP).map((value) => <option key={value} value={value}>{formatDuration(value)}</option>)}</select>
             </div>
             {locked && <p className="studonium-focus-help">La duración se mantiene durante la sesión.</p>}
-            {!locked && <button type="submit" className="studonium-focus-primary studonium-focus-start">
+            {!locked && <button type="submit" className="studonium-focus-primary studonium-focus-start" disabled={!selectionAvailable || Boolean(planner.error)}>
               {timer.phase === 'completed' ? '▷ Empezar otra sesión' : '▷ Empezar mi sesión'}
             </button>}
           </form>
@@ -145,6 +165,7 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
       </div>
 
       <p className="studonium-focus-footnote">Las pausas no suman. El tiempo real se guarda cada segundo, al pausar y al salir. Si recargas, se detiene la sesión en curso y su progreso guardado se conserva. Solo las sesiones terminadas suman una sesión completada.</p>
+      {planetPickerOpen && <FocusPlanetPicker wallet={wallet} onClose={() => setPlanetPickerOpen(false)} />}
     </section>
   );
 }

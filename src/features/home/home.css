@@ -40,6 +40,8 @@
 .studonium-home .studonium-home-focus { background: radial-gradient(ellipse at 30% 30%, #f4e9fb, transparent 70%), #fffbff; }
 .studonium-home-focus-summary { display: flex; align-items: center; justify-content: center; gap: 18px; }
 .studonium-home-focus-dial { position: relative; flex: 0 0 145px; width: 145px; aspect-ratio: 1; }
+.studonium-home-planet-button { display: block; padding: 0; border: 0; border-radius: 50%; color: inherit; background: transparent; }
+.studonium-home-planet-button:hover { box-shadow: 0 0 0 3px #d5bee755; }
 .studonium-home-focus-summary > div:last-child { min-width: 0; flex: 1; }
 .studonium-home-focus-summary p { margin: 0 0 7px; color: #9a77a7; font-size: 12px; line-height: 1.7; }
 .studonium-home-focus-summary .studonium-home-muted { display: block; font-size: 10px; }

@@ -18,24 +18,35 @@ export function credited(data: PlannerData, planId: string, date?: string): numb
   return data.runs.filter((run) => run.planId === planId).reduce((sum, run) => sum + run.days.filter((day) => !date || day.date === date).reduce((n, day) => n + day.creditedMs, 0), 0);
 }
 export function dayPending(data: PlannerData, plan: ExamPlan, date: string): number {
+  if (plan.archived) return 0;
   const target = plan.days.find((day) => day.date === date && !day.archived);
-  return Math.max(0, Math.min((target?.minutes ?? 0) * MINUTE - credited(data, plan.id, date), planTotal(plan) - credited(data, plan.id)));
+  return Math.max(0, Math.min((target?.minutes ?? 0) * MINUTE - dayAppliedCredit(data, plan, date), planTotal(plan) - credited(data, plan.id)));
+}
+// Objective allocation can differ from the actual day studied when a student advances a plan.
+// credited(..., date) deliberately continues to report study on its actual local date.
+export function dayAppliedCredit(data: PlannerData, plan: ExamPlan, date: string): number {
+  const baseline = plan.days.find((day) => day.date === date && !day.archived)?.creditBaseMs ?? 0;
+  return baseline + data.runs.filter((run) => run.planId === plan.id).reduce((sum, run) => sum + run.days.reduce((n, day) => {
+    if (!day.allocations) return n + (plan.scheduleRevision === undefined && day.date === date ? day.creditedMs : 0);
+    return n + day.allocations.filter((item) => item.date === date && item.revision === plan.scheduleRevision).reduce((a, item) => a + item.ms, 0);
+  }, 0), 0);
 }
 export function topicProgress(plan: ExamPlan, elapsedMs: number) {
-  let remaining = elapsedMs;
+  let remaining = Math.max(0, elapsedMs - (plan.topicBaseline?.creditedMs ?? 0));
   return plan.topics.map((topic) => {
-    const doneMs = Math.min(topic.minutes * MINUTE, Math.max(0, remaining));
-    remaining -= doneMs;
+    const baseline = Math.min(topic.minutes * MINUTE, plan.topicBaseline?.done[topic.id] ?? 0);
+    const added = Math.min(topic.minutes * MINUTE - baseline, Math.max(0, remaining));
+    const doneMs = baseline + added;
+    remaining -= added;
     return { ...topic, doneMs };
   });
 }
 export function topicsForRange(plan: ExamPlan, offsetMs: number, durationMs: number): string[] {
-  let cursor = 0;
-  return plan.topics.flatMap((topic, index) => {
-    const end = cursor + topic.minutes * MINUTE;
-    const overlap = Math.min(end, offsetMs + durationMs) - Math.max(cursor, offsetMs);
-    cursor = end;
-    return overlap > 0 ? [`${index + 1}. ${topic.name}`] : [];
+  let remaining = durationMs;
+  return topicProgress(plan, offsetMs).flatMap((topic, index) => {
+    const amount = Math.min(Math.max(0, remaining), topic.minutes * MINUTE - topic.doneMs);
+    remaining -= amount;
+    return amount > 0 ? [`${index + 1}. ${topic.name}`] : [];
   });
 }
 
@@ -47,9 +58,9 @@ export function buildSchedule(data: PlannerData, plan: ExamPlan, from = plan.sta
     if (plan.weekdays.includes(cursor.getDay())) dates.push(dayKey(cursor));
     cursor.setDate(cursor.getDate() + 1);
   }
-  const existing = dates.map((date) => reorganize ? credited(data, plan.id, date) : 0);
+  const existing = dates.map((date) => reorganize ? Math.min(DAY_LIMIT * MINUTE, credited(data, plan.id, date)) : 0);
   const capacities = dates.map((date, index) => {
-    const others = data.plans.filter((item) => item.id !== plan.id).reduce((sum, item) => sum + item.days.filter((day) => day.date === date && !day.archived).reduce((n, day) => n + day.minutes * MINUTE, 0), 0);
+    const others = data.plans.filter((item) => item.id !== plan.id && !item.archived).reduce((sum, item) => sum + item.days.filter((day) => day.date === date && !day.archived).reduce((n, day) => n + day.minutes * MINUTE, 0), 0);
     return Math.max(0, DAY_LIMIT * MINUTE - others - existing[index]);
   });
   function capacity(limit: number) { return capacities.reduce((sum, cap, index) => sum + Math.min(cap, Math.max(0, limit * MINUTE - existing[index])), 0); }

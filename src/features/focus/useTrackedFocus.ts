@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { advanceTimer, createTimer, startTimer, validMinutes } from './focus.timer';
 import type { FocusTimer } from './focus.timer';
 import { appendFocusTime, beginFocusRun, readPlanner } from '../planner/planner.storage';
-import { dayKey, dayPending, splitStudyTime } from '../planner/planner.engine';
-import type { StudySlice } from '../planner/planner.types';
+import { credited, dayKey, dayPending, planTotal, splitStudyTime } from '../planner/planner.engine';
+import type { CreditMode, StudySlice } from '../planner/planner.types';
 import { saveStudySession } from '../profile/activity.storage';
 import type { StudySession } from '../profile/activity.storage';
 
@@ -63,7 +63,7 @@ export function useTrackedFocus(onCompleted: (session: StudySession) => void) {
     return () => { window.clearInterval(interval); window.removeEventListener('focus', updateTime); window.removeEventListener('pagehide', updateTime); document.removeEventListener('visibilitychange', updateTime); };
   }, [timer.phase]);
 
-  function begin(minutes: number, planId: string | null): boolean {
+  function begin(minutes: number, planId: string | null, creditMode: CreditMode = 'daily'): boolean {
     if (timerRef.current.phase === 'running' || timerRef.current.phase === 'paused') return false;
     if (active.current) { complete(); return false; }
     if (!validMinutes(minutes)) { setWarning('Elige de 10 min a 2 h 0 min, en saltos de diez minutos.'); return false; }
@@ -72,10 +72,12 @@ export function useTrackedFocus(onCompleted: (session: StudySession) => void) {
       if (state.error) throw new Error(state.error);
       if (planId) {
         const plan = state.data.plans.find((p) => p.id === planId);
-        if (!plan || dayPending(state.data, plan, dayKey(new Date())) <= 0) throw new Error('Este plan no tiene tiempo pendiente para hoy. Elige otro plan o estudio libre.');
+        const today = dayKey(new Date());
+        const pending = plan ? creditMode === 'advance' ? planTotal(plan) - credited(state.data, plan.id) : dayPending(state.data, plan, today) : 0;
+        if (!plan || plan.archived || plan.examDate <= today || pending <= 0) throw new Error('Este plan no tiene estudio disponible en esta modalidad. Elige otro plan o estudio libre.');
       }
       const id = crypto.randomUUID();
-      beginFocusRun(id, planId);
+      beginFocusRun(id, planId, creditMode);
       setRunId(id);
       active.current = { session: { id, minutes, completedAt: '', comment: '', published: false }, pending: [] };
       setWarning(''); display(startTimer(createTimer(minutes), performance.now())); return true;
