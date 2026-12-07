@@ -50,4 +50,8 @@
 .studonium-focus-planet-options strong { font-size: 12px; line-height: 1.5; }
 .studonium-focus-planet-options span { font-size: 10px; }
 .studonium-focus-planet-picker-error { padding: 10px; border: 1px solid #e6c8cf; border-radius: 11px; background: #fff1f4; color: #a66e82; }
+.studonium-focus-planet-picker-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.studonium-focus-planet-picker-actions button { min-height: 44px; padding: 10px 17px; border: 1px solid #dbc6e7; border-radius: 12px; background: #fffafd; color: #8d66a0; font-size: 12px; font-weight: 700; }
+.studonium-focus-planet-picker-actions .studonium-focus-planet-picker-accept { border-color: #9c79b1; background: linear-gradient(135deg, #a37bbc, #8b609f); color: #fff; }
+.studonium-focus-planet-picker-actions button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 700px) { .studonium-focus-planet-picker { padding: 18px; } .studonium-focus-planet-picker-close { width: 44px; min-height: 44px; } }

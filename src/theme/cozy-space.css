@@ -160,8 +160,8 @@
 }
 
 .studonium-focus-spark {
-  border-radius: 50%;
-  background: #faf2fc;
+  border-radius: 0;
+  background: transparent;
   text-shadow: 0 2px 5px #c5a36d15;
 }
 

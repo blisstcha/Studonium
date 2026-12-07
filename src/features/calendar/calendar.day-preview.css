@@ -1,0 +1,25 @@
+.studonium-calendar-day-preview { width: min(590px, calc(100% - 24px)); max-height: calc(100dvh - 28px); margin: auto; padding: 23px; overflow-y: auto; border: 1px solid #d5bee5; border-radius: 24px; background: radial-gradient(ellipse at 10% 0, #f3e8fb, transparent 65%), #fffbf6; color: #9474a3; box-shadow: 0 20px 70px #50346933; }
+.studonium-calendar-day-preview::backdrop { background: #3e285266; backdrop-filter: blur(3px); }
+.studonium-calendar-day-preview > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.studonium-calendar-day-preview header p { margin: 0 0 8px; color: #a68bb5; font-size: 8px; font-weight: 750; letter-spacing: 1.2px; }
+.studonium-calendar-day-preview h2 { margin: 0; color: #79558e; font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
+.studonium-calendar-day-preview h2::first-letter { text-transform: uppercase; }
+.studonium-calendar-preview-close { flex-shrink: 0; width: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 50%; background: #efe3f6; color: #9977a9; font-size: 24px; line-height: 1; }
+.studonium-calendar-preview-summary { display: grid; gap: 5px; margin: 18px 0; padding: 12px 14px; border: 1px solid #ead8af; border-radius: 13px; background: #fff6e3; color: #a8854f; font-size: 12px; line-height: 1.7; }
+.studonium-calendar-preview-summary span { color: #b39463; font-size: 11px; }
+.studonium-calendar-day-preview h3 { margin: 19px 0 10px; color: #8d679f; font-size: 13px; }
+.studonium-calendar-preview-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.studonium-calendar-preview-item { min-width: 0; padding: 12px 14px; border: 1px solid #e8daef; border-left: 4px solid #b392c9; border-radius: 13px; background: #fffdfa; overflow-wrap: anywhere; }
+.studonium-calendar-preview-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; color: #a08aaa; font-size: 10px; line-height: 1.7; }
+.studonium-calendar-preview-meta strong { color: #8f6ba0; font-size: 12px; font-weight: 650; }
+.studonium-calendar-preview-item h4 { margin: 7px 0 0; color: #805791; font-size: 15px; line-height: 1.6; }
+.studonium-calendar-preview-item p { margin: 5px 0 0; color: #a18aac; font-size: 12px; line-height: 1.7; }
+.studonium-calendar-preview-item .studonium-calendar-preview-description { color: #8f789a; white-space: pre-wrap; }
+.studonium-calendar-preview-item.is-completed h4 { color: #b19dba; text-decoration: line-through; }
+.studonium-calendar-preview-item.is-history { border-left-style: dashed; background: #faf6fc; }
+.studonium-calendar-preview-status { display: inline-block; margin-top: 8px; padding: 3px 7px; border-radius: 7px; background: #eff3e8; color: #94a47c; font-size: 10px; }
+.studonium-calendar-preview-empty { margin: 22px 0; padding: 18px 13px; border: 1px dashed #e2d2ec; border-radius: 14px; background: #fcf8ff; color: #a48caf; font-size: 12px; line-height: 1.8; }
+.studonium-calendar-preview-error { margin: 16px 0; padding: 12px; border: 1px solid #e6c8cf; border-radius: 11px; background: #fff1f4; color: #a66e82; font-size: 12px; line-height: 1.7; }
+.studonium-calendar-day-preview > footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+@media (max-width: 700px) { .studonium-calendar-day-preview { padding: 18px; } .studonium-calendar-day-preview h2 { font-size: 19px; } .studonium-calendar-preview-close { width: 44px; min-height: 44px; } .studonium-calendar-preview-item { padding: 11px; } }
+@media (prefers-reduced-motion: reduce) { .studonium-calendar-details { scroll-behavior: auto; } }

@@ -25,24 +25,12 @@
 .studonium-profile-inventory-chevron { flex-shrink: 0; margin-left: auto; }
 .studonium-profile-inventory[open] .studonium-profile-inventory-chevron { transform: rotate(180deg); }
 .studonium-profile-inventory-content { padding: 0 20px 20px; }
-.studonium-profile-inventory-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.studonium-profile-inventory-categories > button { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 82px; padding: 13px; border: 1px solid #e3d3ec; border-radius: 15px; background: #faf4ff; color: #8c669f; text-align: left; }
-.studonium-profile-inventory-categories > button:nth-child(2) { border-color: #e8d7be; background: #fff7e9; color: #a5834e; }
-.studonium-profile-inventory-categories > button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
-.studonium-profile-inventory-categories img { flex-shrink: 0; width: 45px; height: 45px; object-fit: contain; }
-.studonium-profile-inventory-categories strong { display: block; font-size: 14px; }
-.studonium-profile-inventory-categories small { display: block; margin-top: 4px; font-size: 10px; }
-.studonium-profile-inventory-frame { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; margin: 3px; border: 3px double #ccae7c; border-radius: 50%; font-size: 24px; }
-.studonium-profile-inventory .is-embedded { margin: 20px 0 0; }
-.studonium-profile-inventory .studonium-frames-inventory.is-embedded { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.studonium-profile-inventory .is-embedded { margin: 8px 0 0; }
 .studonium-profile-inventory .studonium-shop-section-heading h3 { margin: 0; color: #79558d; font-size: 18px; }
-.studonium-profile-inventory .studonium-frames-heading h3 { margin: 0; color: #8d659e; font-size: 18px; }
 .studonium-profile-inventory .studonium-planet-inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.studonium-planet-equip:disabled, .studonium-frame-inventory-card button:disabled { opacity: .6; cursor: default; }
+.studonium-planet-equip:disabled { opacity: .6; cursor: default; }
 @media (max-width: 700px) {
   .studonium-profile-inventory > summary { padding: 17px; gap: 10px; }
   .studonium-profile-inventory-content { padding: 0 16px 16px; }
-  .studonium-profile-inventory-categories { gap: 8px; }
-  .studonium-profile-inventory-categories > button { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; }
   .studonium-profile-inventory .studonium-planet-inventory-grid { grid-template-columns: minmax(0, 1fr); }
 }

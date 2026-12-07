@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { COIN_PACKAGES, formatCoins, formatPrice, SHOP_CATEGORIES } from './shop.catalog';
 import type { ShopCategory } from './shop.catalog';
-import FrameStore from '../frames/FrameStore';
 import PlanetStore from '../planets/PlanetStore';
-import type { LocalProfile } from '../profile/profile.storage';
 import type { WalletController } from './useWallet';
 import StudoniumCoin from '../../shared/StudoniumCoin';
 import './shop.css';
@@ -13,8 +11,6 @@ interface ShopProps {
   category: ShopCategory;
   onCategoryChange: (category: ShopCategory) => void;
   wallet: WalletController;
-  profile: LocalProfile;
-  onOpenInventory: () => void;
   onOpenFocus: () => void;
 }
 
@@ -39,7 +35,7 @@ function PackageNotice({ coins, onClose }: { coins: number; onClose: () => void 
   );
 }
 
-export default function Shop({ category, onCategoryChange, wallet, profile, onOpenInventory, onOpenFocus }: ShopProps) {
+export default function Shop({ category, onCategoryChange, wallet, onOpenFocus }: ShopProps) {
   const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>) {
@@ -75,7 +71,6 @@ export default function Shop({ category, onCategoryChange, wallet, profile, onOp
               {COIN_PACKAGES.map((pack, index) => (
                 <article key={pack.coins} className={`studonium-shop-package package-${index}`}>
                   <div className="studonium-shop-coin-art" aria-hidden="true">
-                    <span className="studonium-shop-package-spark">✧</span>
                     {Array.from({ length: index + 1 }, (_, coinIndex) => <StudoniumCoin key={coinIndex} size={68} className={`studonium-shop-coin coin-${coinIndex}`} />)}
                   </div>
                   <h3>{formatCoins(pack.coins)} <span>monedas</span></h3>
@@ -86,8 +81,6 @@ export default function Shop({ category, onCategoryChange, wallet, profile, onOp
             </div>
             <p className="studonium-shop-footnote">Catálogo de muestra. Las monedas de prueba no tienen valor monetario. Las compras de monedas con dinero real aún no están activadas.</p>
           </>
-        ) : category === 'frames' ? (
-          <FrameStore wallet={wallet} profile={profile} onOpenInventory={onOpenInventory} />
         ) : (
           <PlanetStore wallet={wallet} onOpenFocus={onOpenFocus} />
         )}

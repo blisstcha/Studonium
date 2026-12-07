@@ -1,3 +1,27 @@
+import gardenSeed from '../../assets/planets/garden-seed.webp';
+import gardenGrowing from '../../assets/planets/garden-growing.webp';
+import gardenFinal from '../../assets/planets/garden-final.webp';
+import neonSeed from '../../assets/planets/neon-seed.webp';
+import neonGrowing from '../../assets/planets/neon-growing.webp';
+import neonFinal from '../../assets/planets/neon-final.webp';
+import candySeed from '../../assets/planets/candy-seed.webp';
+import candyGrowing from '../../assets/planets/candy-growing.webp';
+import candyFinal from '../../assets/planets/candy-final.webp';
+
+// Vite fingerprints these small images and applies the configured deployment base.
+// Logical keys stay stable while every UI uses the same optimized source.
+const PLANET_IMAGES: Record<string, string> = {
+  'focus/planet-seed.png': gardenSeed,
+  'focus/planet-growing.png': gardenGrowing,
+  'focus/planet-bloom.png': gardenFinal,
+  'planets/fantasy-seed.png': neonSeed,
+  'planets/fantasy-growing.png': neonGrowing,
+  'planets/fantasy-final-clean.webp': neonFinal,
+  'planets/candy-seed.png': candySeed,
+  'planets/candy-growing.png': candyGrowing,
+  'planets/candy-final.png': candyFinal,
+};
+
 export interface PlanetStage { image: string; label: string; description: string }
 export interface StudyPlanet {
   id: string;
@@ -49,5 +73,6 @@ export function getPlanet(id: string | null | undefined): StudyPlanet {
 }
 
 export function planetImageUrl(image: string): string {
-  return `${import.meta.env.BASE_URL}${image}`;
+  return PLANET_IMAGES[image] ?? gardenSeed;
 }
+

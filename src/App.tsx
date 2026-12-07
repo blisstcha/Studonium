@@ -72,7 +72,6 @@ export default function App() {
   const [calendarTarget, setCalendarTarget] = useState<{ date: string; eventId?: string } | null>(null);
   const [planTarget, setPlanTarget] = useState('');
   const [examTarget, setExamTarget] = useState('');
-  const [inventoryRequest, setInventoryRequest] = useState(0);
   function openAgenda(date?: string, eventId?: string) {
     setCalendarTarget(date ? { date, eventId } : null);
     setActivePage('calendar'); setNotice(''); document.getElementById('inicio')?.focus();
@@ -132,17 +131,6 @@ export default function App() {
     } catch {
       return false;
     }
-  }
-
-  function openFramesInventory() {
-    setInventoryRequest((current) => current + 1);
-    setActivePage('profile');
-    setNotice('');
-    window.requestAnimationFrame(() => {
-      const inventory = document.getElementById('profile-inventory');
-      inventory?.focus({ preventScroll: true });
-      inventory?.scrollIntoView({ block: 'start' });
-    });
   }
 
   function openFocus() {
@@ -223,18 +211,18 @@ export default function App() {
             </div>
             {activePage !== 'home' && <span className="demo-tag">Modo local</span>}
             <button
-              className={`avatar studonium-profile-topbar-avatar ${wallet.equippedFrameId ? 'has-frame' : ''}`}
+              className="avatar studonium-profile-topbar-avatar"
               type="button"
               aria-label={`Abrir perfil de ${profile.displayName}`}
               onClick={() => { setActivePage('profile'); setNotice(''); document.getElementById('inicio')?.focus(); }}
             >
-              <FramedAvatar src={profile.avatar} name={profile.displayName} frameId={wallet.equippedFrameId} decorative />
+              <FramedAvatar src={profile.avatar} name={profile.displayName} decorative />
             </button>
           </div>
         </header>
         <CalendarReminders />
-        {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} onOpenFocus={openFocus} />}
-        {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} inventoryRequest={inventoryRequest} />}
+        {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} onOpenFocus={openFocus} />}
+        {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} />}
         {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => openAgenda()} targetPlanId={planTarget} targetExamId={examTarget} focusRunning={focusSnapshot?.phase === 'running'} />}
         {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} target={calendarTarget} />}
         <div hidden={activePage !== 'focus'}>

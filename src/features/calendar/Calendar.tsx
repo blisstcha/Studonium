@@ -6,6 +6,7 @@ import PlanDayCards from '../planner/PlanDayCards';
 import { getPlanColor } from '../planner/planner.colors';
 import CalendarArtwork from './CalendarArtwork';
 import CalendarWeek from './CalendarWeek';
+import CalendarDayPreview from './CalendarDayPreview';
 import { formatDuration, formatRemaining } from '../../shared/duration';
 import { WEEKDAYS, dateKey, formatFullDate, formatMonth, getMonthDays, moveMonth, startOfMonth } from './calendar.dates';
 import { EVENT_LABELS } from './calendar.types';
@@ -37,6 +38,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
   const [quickDelete, setQuickDelete] = useState<CalendarEvent | null>(null);
   const [deleteError, setDeleteError] = useState('');
   const [undoEvent, setUndoEvent] = useState<CalendarEvent | null>(null);
+  const [dayPreviewOpen, setDayPreviewOpen] = useState(false);
   const handledTarget = useRef('');
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
     const key = `${target.date}:${target.eventId ?? ''}`;
     if (handledTarget.current === key) return;
     const date = new Date(`${target.date}T12:00:00`);
+    setDayPreviewOpen(false);
     setVisibleMonth(startOfMonth(date)); setSelectedDate(date);
     const event = events.find((item) => item.id === target.eventId);
     if (event) { setEditingEvent(event); setEditorOpen(true); }
@@ -70,17 +73,23 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
   const selectedStudy = dayStudySummary(planner.data, selectedKey);
 
   function navigate(amount: number) {
+    setDayPreviewOpen(false);
     const next = view === 'week' ? new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + amount * 7, 12) : moveMonth(visibleMonth, amount);
     setVisibleMonth(startOfMonth(next)); setSelectedDate(next);
   }
-  function selectDay(date: Date) { setSelectedDate(date); setVisibleMonth(startOfMonth(date)); }
-  function goToToday() { const now = new Date(); setToday(now); selectDay(now); }
+  function setDay(date: Date) { setSelectedDate(date); setVisibleMonth(startOfMonth(date)); }
+  function selectDay(date: Date) {
+    if (dateKey(date) === selectedKey) { setDayPreviewOpen(true); return; }
+    setDayPreviewOpen(false);
+    setDay(date);
+  }
+  function goToToday() { const now = new Date(); setToday(now); setDayPreviewOpen(false); setDay(now); }
   function openNewEvent() { setEditingEvent(null); setEditorOpen(true); }
   function closeEditor() { setEditorOpen(false); setEditingEvent(null); }
 
   function saveEvent(event: CalendarEvent, preview?: PlanChangePreview) {
     saveAgendaEvent(event, editingEvent, preview);
-    selectDay(new Date(`${event.date}T12:00:00`));
+    setDay(new Date(`${event.date}T12:00:00`));
     closeEditor();
     setMessage(editingEvent ? 'Cambios guardados en tu agenda.' : 'Evento añadido a tu agenda.');
   }
@@ -153,7 +162,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
       </section>
       <aside className="studonium-calendar-details" aria-labelledby="calendar-selected-title">
         <div className="studonium-calendar-details-ribbon"><p className="studonium-calendar-eyebrow">UN VISTAZO A TU DÍA</p><div className="studonium-calendar-date-tile" aria-hidden="true"><strong>{selectedDate.getDate()}</strong><span>{new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(selectedDate).replace('.', '')}</span></div></div>
-        <div aria-live="polite" aria-atomic="true"><h2 id="calendar-selected-title">{formatFullDate(selectedDate)}</h2><p className="studonium-calendar-day-count">{selectedEvents.length} eventos · {selectedPlans.filter((item) => !item.target?.archived).length} objetivos de estudio</p></div>
+        <div aria-live="polite" aria-atomic="true"><h2 id="calendar-selected-title" tabIndex={-1}>{formatFullDate(selectedDate)}</h2><p className="studonium-calendar-day-count">{selectedEvents.length} eventos · {selectedPlans.filter((item) => !item.target?.archived).length} objetivos de estudio</p></div>
         {selectedStudy.minutes > 0 && <p className="studonium-calendar-daily-study"><strong>{formatDuration(selectedStudy.minutes)} de estudio planificado</strong><span>{selectedStudy.pendingMs > 0 ? `${formatRemaining(selectedStudy.pendingMs)} pendientes` : 'Objetivos de estudio completados'}</span></p>}
         <button type="button" className="studonium-calendar-add-day" onClick={openNewEvent} disabled={storageBlocked}>＋ Añadir a este día</button>
         <PlanDayCards data={planner.data} date={selectedKey} onStudy={onStudy} calendarEvents={events} onOpenPlan={(id) => onOpenPlanner(planner.data.plans.find((plan) => plan.id === id)?.calendarEventId)} />
@@ -177,6 +186,10 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
       </aside>
     </div>
     <p className="studonium-calendar-caption">Guardado en este navegador · Sin sincronización entre dispositivos. Borrar los datos del sitio también borra tu agenda.</p>
+    {dayPreviewOpen && <CalendarDayPreview date={selectedKey} events={events} data={planner.data} error={loaded.error || planner.error} onClose={() => setDayPreviewOpen(false)} onShowDetails={() => {
+      setDayPreviewOpen(false);
+      window.requestAnimationFrame(() => { const heading = document.getElementById('calendar-selected-title'); heading?.focus({ preventScroll: true }); heading?.scrollIntoView({ block: 'start' }); });
+    }} />}
     {editorOpen && <EventEditor event={editingEvent} selectedDate={selectedKey} linkedPlanName={editingEvent ? linkedPlanForEvent(editingEvent, planner.data.plans)?.name : undefined} onSave={saveEvent} onDelete={deleteEvent} onClose={closeEditor} />}
   </section>;
 }

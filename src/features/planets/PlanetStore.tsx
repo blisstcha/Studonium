@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { DEFAULT_PLANET_ID, STUDY_PLANETS, planetImageUrl } from './planets.catalog';
+import { DEFAULT_PLANET_ID, STUDY_PLANETS } from './planets.catalog';
 import type { StudyPlanet } from './planets.catalog';
 import type { WalletController } from '../shop/useWallet';
 import { formatCoins } from '../shop/shop.catalog';
 import PlanetsInventory from './PlanetsInventory';
+import PlanetImage from './PlanetImage';
 import StudoniumCoin from '../../shared/StudoniumCoin';
 import './planets.css';
 
@@ -38,7 +39,7 @@ export function PlanetDetails({ planet, wallet, onClose, onOpenFocus }: { planet
     <p id={`${id}-description`}>{planet.description} Así evoluciona con el avance de cada sesión.</p>
     <div className="studonium-planet-evolutions" aria-label={`Las tres evoluciones de ${planet.name}`}>
       {planet.stages.map((stage, index) => <figure key={stage.image} className={`stage-${index}`}>
-        <div className="studonium-planet-evolution-art"><img src={planetImageUrl(stage.image)} alt={stage.description} width={1024} height={1024} decoding="async" /></div>
+        <div className="studonium-planet-evolution-art"><PlanetImage image={stage.image} alt={stage.description} /></div>
         <figcaption><span>{index === 0 ? 'Inicio' : index === 1 ? 'Crecimiento' : 'Evolución final'}</span><small>{stage.label}</small></figcaption>
       </figure>)}
     </div>
@@ -62,7 +63,7 @@ export default function PlanetStore({ wallet, onOpenFocus }: { wallet: WalletCon
     <div className="studonium-planet-catalog">
       {STUDY_PLANETS.filter((planet) => planet.price > 0).map((planet) => <article key={planet.id} className={`studonium-planet-product tone-${planet.tone}`}>
         <button type="button" className="studonium-planet-preview-button" onClick={() => setSelected(planet)} aria-label={`Ver evoluciones de ${planet.name}`}>
-          <div className="studonium-planet-product-art"><img src={planetImageUrl(planet.stages[2].image)} alt="" width={1024} height={1024} decoding="async" /></div>
+          <div className="studonium-planet-product-art"><PlanetImage image={planet.stages[2].image} /></div>
           <span className="studonium-planet-owned-label">{wallet.ownedPlanetIds.includes(planet.id) ? 'ADQUIRIDO' : 'PLANETA DE ESTUDIO'}</span>
           <h3>{planet.name}</h3><p>{planet.description}</p>
           <span className="studonium-planet-product-footer"><span>Ver evoluciones <span aria-hidden="true">›</span></span><span className="studonium-planet-price"><StudoniumCoin size={23} className="studonium-planet-coin" />{formatCoins(planet.price)}</span></span>

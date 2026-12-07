@@ -7,7 +7,7 @@ import type { StudySession } from './activity.storage';
 import type { LocalProfile } from './profile.storage';
 import FramedAvatar from '../frames/FramedAvatar';
 
-export default function ProfileActivity({ profile, onOpenFocus, frameId }: { profile: LocalProfile; onOpenFocus: () => void; frameId: string | null }) {
+export default function ProfileActivity({ profile, onOpenFocus }: { profile: LocalProfile; onOpenFocus: () => void }) {
   const [activity, setActivity] = useState(readStudySessions);
   const planner = usePlanner();
   const buckets = studyBuckets(activity.sessions, planner.data.runs);
@@ -95,7 +95,7 @@ export default function ProfileActivity({ profile, onOpenFocus, frameId }: { pro
               {recent.map((session) => (
                 <li key={session.id}>
                   <article className="studonium-profile-post" aria-label={`Sesión publicada de ${session.minutes} minutos`}>
-                    <header><span className={`studonium-profile-post-avatar ${frameId ? 'has-frame' : ''}`}><FramedAvatar src={profile.avatar} name={profile.displayName} frameId={frameId} decorative /></span><div><strong>{profile.displayName}</strong><span>@{profile.username}</span></div></header>
+                    <header><span className="studonium-profile-post-avatar"><FramedAvatar src={profile.avatar} name={profile.displayName} decorative /></span><div><strong>{profile.displayName}</strong><span>@{profile.username}</span></div></header>
                     <div className="studonium-profile-post-achievement"><span aria-hidden="true">✧</span><p><strong>{formatStudyMinutes(session.minutes)}</strong> de concentración<small>Sesión completada</small></p><span aria-hidden="true">✓</span></div>
                     {session.comment && <p className="studonium-profile-post-comment">{session.comment}</p>}
                     <footer><time dateTime={session.completedAt}>{new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(session.completedAt))}</time><span>En mi actividad</span></footer>

@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
-import { DEFAULT_PLANET_ID, STUDY_PLANETS, planetImageUrl } from './planets.catalog';
+import { DEFAULT_PLANET_ID, STUDY_PLANETS } from './planets.catalog';
 import type { StudyPlanet } from './planets.catalog';
 import type { WalletController } from '../shop/useWallet';
+import PlanetImage from './PlanetImage';
 import './planets.css';
 
 export default function PlanetsInventory({ wallet, onPreview, onOpenFocus, embedded = false }: {
@@ -38,7 +39,7 @@ export default function PlanetsInventory({ wallet, onPreview, onOpenFocus, embed
         const equipped = wallet.equippedPlanetId === planet.id;
         const isDefault = planet.id === DEFAULT_PLANET_ID;
         return <article key={planet.id} className={`studonium-planet-inventory-card ${equipped ? 'is-equipped' : ''}`}>
-          <button type="button" className="studonium-planet-inventory-art" onClick={() => onPreview(planet)} aria-label={`Ver evoluciones de tu planeta ${planet.name}`}><img src={planetImageUrl(planet.stages[2].image)} alt="" width={1024} height={1024} loading="lazy" /></button>
+          <button type="button" className="studonium-planet-inventory-art" onClick={() => onPreview(planet)} aria-label={`Ver evoluciones de tu planeta ${planet.name}`}><PlanetImage image={planet.stages[2].image} loading="eager" /></button>
           <div><span className="studonium-planet-owned-label">{equipped ? 'EN USO' : isDefault ? 'INCLUIDO' : 'ADQUIRIDO'}</span><ItemHeading>{planet.name}</ItemHeading><button type="button" className="studonium-planet-equip" aria-label={`${equipped && !isDefault ? 'Desequipar' : 'Equipar'} ${planet.name}`} aria-pressed={equipped} disabled={Boolean(wallet.error) || (equipped && isDefault)} onClick={() => toggle(planet)}>{equipped ? isDefault ? 'Predeterminado' : 'Quitar planeta' : 'Usar en Focus'}</button></div>
         </article>;
       })}
