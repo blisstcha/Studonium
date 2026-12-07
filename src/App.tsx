@@ -17,6 +17,7 @@ import type { ShopCategory } from './features/shop/shop.catalog';
 import FramedAvatar from './features/frames/FramedAvatar';
 import Home from './features/home/Home';
 import type { FocusTimer } from './features/focus/focus.timer';
+import './theme/cozy-space.css';
 
 type IconName = 'home' | 'calendar' | 'focus' | 'social' | 'profile' | 'shop';
 

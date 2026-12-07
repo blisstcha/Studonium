@@ -1,0 +1,220 @@
+/* Shared visual layer. Page behaviour, user colours and illustrations stay in their modules. */
+:root {
+  background: #f2eaf8;
+}
+
+.app-shell {
+  --space-border: #d7c3e5;
+  --space-shadow: 0 3px 0 #cbb6dc25, 0 9px 26px #7955890c, inset 0 1px 0 #fff;
+  --space-purple: #77518e;
+  background-color: #f6f0f8;
+  background-image: url('../assets/cosmic-pattern.svg'),
+    radial-gradient(ellipse 75% 530px at 5% 0, #e6d9f4b8, transparent),
+    radial-gradient(ellipse 65% 650px at 100% 400px, #f8e6e2b3, transparent),
+    radial-gradient(ellipse 90% 600px at 10% 1100px, #e5e9f5a6, transparent),
+    linear-gradient(155deg, #f8f2f7, #faf4e9 65%, #eee6f6);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+
+.topbar {
+  padding: 11px 15px;
+  border: 1px solid #e1d2e8;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #fffdfaee, #fbf5ffdf);
+  box-shadow: 0 3px 12px #79558908, inset 0 1px 0 #fff;
+}
+
+.topbar .user-area { flex-shrink: 0; }
+.studonium-wallet { box-shadow: inset 0 1px 0 #fffaf0, 0 2px 5px #c39c5010; }
+.studonium-wallet-add { box-shadow: inset 0 1px 0 #fff3d4; }
+.studonium-home-greeting { color: #614477; }
+
+.sidebar {
+  border-color: #ded0e8;
+  background: linear-gradient(170deg, #f9f4ffed, #f8f0f7f5 65%, #fff6e8ed);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, #e4d3f3, #efe2f8);
+  color: #6b4388;
+  box-shadow: inset 0 0 0 1px #d4bce5, inset 0 2px 0 #fbf4ff, 0 3px 8px #9166a512;
+}
+
+.nav-item.active svg { filter: drop-shadow(0 1px 0 #fff9); }
+.nav-item:hover:not(.active) { background: #eee2f4; }
+
+:is(.studonium-calendar-month, .studonium-calendar-details,
+  .studonium-focus-clock-card, .studonium-focus-settings, .studonium-focus-rewards,
+  .studonium-planner-card, .studonium-profile-identity, .studonium-profile-card,
+  .studonium-frames-inventory, .studonium-frame-store-card, .studonium-frame-inventory-card,
+  .studonium-shop-package, .studonium-planet-product, .studonium-planet-inventory-card) {
+  border-color: var(--space-border);
+  box-shadow: var(--space-shadow);
+}
+
+:is(.studonium-calendar-intro, .studonium-profile-stats article,
+  .studonium-calendar-month-summary > div) {
+  box-shadow: var(--space-shadow);
+}
+
+.studonium-home { padding-top: 12px; }
+.studonium-home-date { color: #8d749f; }
+.studonium-home .studonium-home-card {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--space-border);
+  border-top: 3px solid #d5bee7;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fffdfa, #fffaff);
+  box-shadow: var(--space-shadow);
+}
+
+.studonium-home-agenda::after {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  z-index: -1;
+  width: 100px;
+  height: 70px;
+  background: url('../assets/cozy-orbit.svg') center / contain no-repeat;
+  opacity: .33;
+  content: '';
+  pointer-events: none;
+}
+
+.studonium-home-card-heading h2 { color: #76508b; }
+.studonium-home-card-heading h2 svg {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border: 1px solid #dec9ed;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f0e2fa, #fcf7ff);
+  color: #9770af;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.studonium-home-card h3 { color: #896598; }
+.studonium-home-empty, .studonium-home-muted { color: #90799a; }
+.studonium-home-text-button { color: #8b62a0; }
+.studonium-home-icon-button { border-color: #ddc9e8; color: #946ca8; }
+.studonium-home .studonium-home-focus {
+  background: radial-gradient(ellipse at 15% 50%, #eadcf7, transparent 75%),
+    linear-gradient(130deg, #fbf5ff, #fffafd);
+}
+
+.studonium-home-focus-dial {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9f9 12%, #f6ebfe 56%, transparent 58%);
+}
+
+.studonium-home-focus-dial::after {
+  position: absolute;
+  inset: 3%;
+  border: 1px dashed #c3a6d68c;
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+
+.studonium-focus-ring-track { stroke: #d9c4e9; }
+.studonium-focus-ring-progress { stroke: #a17abc; }
+.studonium-home-focus-summary p { color: #886296; }
+.studonium-home .studonium-home-study {
+  border-color: #e6d5b8;
+  border-top-color: #e4c78d;
+  background: radial-gradient(ellipse at 100% 100%, #faedce, transparent 80%), #fffcf6;
+}
+
+.studonium-home-study .studonium-home-card-heading h2 { color: #987549; }
+.studonium-home-study .studonium-home-card-heading h2 svg {
+  border-color: #ead4a6;
+  background: linear-gradient(135deg, #f9e9c5, #fffcf1);
+  color: #b39359;
+}
+
+.studonium-home .studonium-home-tasks {
+  border-top-color: #bfcfb3;
+  background: linear-gradient(150deg, #fffdfa 55%, #f4f6ed);
+}
+
+.studonium-home-tasks .studonium-home-card-heading h2 svg {
+  border-color: #d5dfc9;
+  background: linear-gradient(135deg, #e8efde, #fbfcf6);
+  color: #8c9f79;
+}
+
+.studonium-home-task-count { background: #eaf0e1; color: #7e926b; }
+.studonium-home-study .studonium-home-progress > span { background: linear-gradient(90deg, #e9cf96, #d6b36f); }
+.studonium-home .studonium-home-overdue { border-top-color: #d6c6d9; background: #fcf8fcef; }
+.studonium-home-quick-row > label { color: #8f709c; }
+
+:is(.studonium-home-primary, .studonium-focus-primary, .studonium-planner-primary,
+  .studonium-profile-primary, .studonium-shop-primary) {
+  border-color: #9063a7;
+  background: linear-gradient(135deg, #a37bbc, #8b609f);
+  color: #fff;
+  box-shadow: inset 0 1px 0 #dcc4ec80, 0 3px 0 #78518924, 0 5px 12px #9267a518;
+}
+
+:is(.studonium-home-primary, .studonium-focus-primary, .studonium-planner-primary,
+  .studonium-profile-primary, .studonium-shop-primary):hover:not(:disabled) {
+  background: linear-gradient(135deg, #966caf, #7d528f);
+}
+
+.studonium-focus-clock-card {
+  background: url('../assets/cosmic-pattern.svg') center top / 440px 720px repeat,
+    radial-gradient(ellipse at 50% 40%, #fffafc 10%, #f3e8fa 65%, #eaddf4);
+}
+
+.studonium-focus-rewards { --space-border: #e6d5b8; }
+
+.studonium-focus-spark {
+  border-radius: 50%;
+  background: #faf2fc;
+  text-shadow: 0 2px 5px #c5a36d15;
+}
+
+.studonium-focus-dial {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffafd9c, transparent 68%);
+}
+
+.studonium-calendar-toolbar {
+  background: url('../assets/cozy-orbit.svg') right 80px center / 100px 70px no-repeat,
+    radial-gradient(ellipse at 100% 0, #fff1d2, transparent 75%),
+    linear-gradient(110deg, #ebddf5, #f8f0fc);
+}
+
+.studonium-profile-card h2, .studonium-frames-inventory h2 { color: #79558d; }
+.studonium-planet-product.tone-fantasy { border-color: #cfb7e5; }
+.studonium-planet-product.tone-candy { border-color: #e5c4d2; }
+
+@media (max-width: 700px) {
+  .app-shell { background-position: center top, left top, right top, left top, left top; }
+  .main-content { padding-top: 16px; }
+  .topbar { gap: 8px; padding: 10px 12px; border-radius: 18px; }
+  .topbar .page-label { overflow-wrap: anywhere; }
+  .studonium-home { padding-top: 11px; }
+  .studonium-home-date { margin-bottom: 15px; padding-left: 3px; }
+  .studonium-home .studonium-home-card { padding: 17px; border-radius: 21px; }
+  .studonium-home-card-heading h2 { gap: 8px; }
+  .studonium-home-card-heading h2 svg { width: 28px; height: 28px; border-radius: 9px; }
+  .sidebar {
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(110deg, #fcf7fffa, #fffaf3fa);
+    box-shadow: 0 -4px 22px #7955890c, inset 0 1px 0 #fff;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .nav-item { border-radius: 14px; }
+  .studonium-calendar-toolbar {
+    background: radial-gradient(ellipse at 100% 0, #fff1d2, transparent 75%),
+      linear-gradient(110deg, #ebddf5, #f8f0fc);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .studonium-home-empty, .studonium-home-muted, .studonium-home-date { color: #70557e; }
+  .app-shell { --space-border: #b99bcf; }
+}
