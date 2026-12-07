@@ -17,6 +17,7 @@ import type { ShopCategory } from './features/shop/shop.catalog';
 import FramedAvatar from './features/frames/FramedAvatar';
 import Home from './features/home/Home';
 import type { FocusTimer } from './features/focus/focus.timer';
+import StudoniumCoin from './shared/StudoniumCoin';
 import './theme/cozy-space.css';
 
 type IconName = 'home' | 'calendar' | 'focus' | 'social' | 'profile' | 'shop';
@@ -210,6 +211,7 @@ export default function App() {
           {activePage === 'home' ? <h1 className="studonium-home-greeting" title={`Hola, ${profile.displayName}`}>Hola, {profile.displayName}</h1> : <span className="page-label">{activePage === 'planner' ? 'Tu plan de examen' : activePage === 'calendar' ? 'Tu agenda personal' : activePage === 'profile' ? 'Tu pequeño universo' : activePage === 'shop' ? 'Tu tienda Studonium' : 'Tu espacio de concentración'}</span>}
           <div className="user-area">
             <div className="studonium-wallet">
+              <StudoniumCoin size={26} />
               <span className="studonium-wallet-value" aria-label={wallet.balance === null ? 'Saldo no disponible' : `${wallet.balance} monedas`}>{wallet.balance === null ? '—' : formatCoins(wallet.balance)}</span>
               <button type="button" className="studonium-wallet-add" aria-label="Comprar monedas" title="Comprar monedas" onClick={openCoinShop}>＋</button>
             </div>

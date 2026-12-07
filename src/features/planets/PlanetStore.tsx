@@ -4,11 +4,8 @@ import type { StudyPlanet } from './planets.catalog';
 import type { WalletController } from '../shop/useWallet';
 import { formatCoins } from '../shop/shop.catalog';
 import PlanetsInventory from './PlanetsInventory';
+import StudoniumCoin from '../../shared/StudoniumCoin';
 import './planets.css';
-
-function CoinIcon() {
-  return <svg className="studonium-planet-coin" width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffe5a6" stroke="#d7b266" strokeWidth="1.7" /><circle cx="12" cy="12" r="7.2" stroke="#f5cb78" /><path d="m12 6 1.6 4.4L18 12l-4.4 1.6L12 18l-1.6-4.4L6 12l4.4-1.6Z" fill="#b58a3d" /></svg>;
-}
 
 export function PlanetDetails({ planet, wallet, onClose, onOpenFocus }: { planet: StudyPlanet; wallet: WalletController; onClose: () => void; onOpenFocus: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -50,7 +47,7 @@ export function PlanetDetails({ planet, wallet, onClose, onOpenFocus }: { planet
     <p className="studonium-planet-message" role="status">{message}</p>
     <div className="studonium-planet-dialog-actions">
       {owned ? <button type="button" className="studonium-shop-primary" disabled={(equipped && planet.id === DEFAULT_PLANET_ID) || Boolean(wallet.error)} onClick={equip} aria-label={`${equipped ? 'Desequipar' : 'Usar'} ${planet.name} en Focus`}>{equipped ? planet.id === DEFAULT_PLANET_ID ? 'Predeterminado' : 'Quitar planeta' : 'Usar en Focus'}</button>
-        : <button type="button" className="studonium-planet-buy" disabled={!affordable || Boolean(wallet.error)} onClick={purchase} aria-label={`Comprar ${planet.name} por ${planet.price} monedas`}><CoinIcon /><span>{formatCoins(planet.price)}</span></button>}
+        : <button type="button" className="studonium-planet-buy" disabled={!affordable || Boolean(wallet.error)} onClick={purchase} aria-label={`Comprar ${planet.name} por ${planet.price} monedas`}><StudoniumCoin size={23} className="studonium-planet-coin" /><span>{formatCoins(planet.price)}</span></button>}
       {equipped && owned && <button type="button" className="studonium-planet-secondary" onClick={() => { onClose(); onOpenFocus(); }}>Ir a Focus</button>}
     </div>
     {!owned && <p className="studonium-planet-price-note">Incluye las tres evoluciones.{!affordable && wallet.balance !== null ? ` Te faltan ${formatCoins(Math.max(0, planet.price - wallet.balance))} monedas.` : ' Se descontarán de tu saldo al comprar.'}</p>}
@@ -68,7 +65,7 @@ export default function PlanetStore({ wallet, onOpenFocus }: { wallet: WalletCon
           <div className="studonium-planet-product-art"><img src={planetImageUrl(planet.stages[2].image)} alt="" width={1024} height={1024} decoding="async" /></div>
           <span className="studonium-planet-owned-label">{wallet.ownedPlanetIds.includes(planet.id) ? 'ADQUIRIDO' : 'PLANETA DE ESTUDIO'}</span>
           <h3>{planet.name}</h3><p>{planet.description}</p>
-          <span className="studonium-planet-product-footer"><span>Ver evoluciones <span aria-hidden="true">›</span></span><span className="studonium-planet-price"><CoinIcon />{formatCoins(planet.price)}</span></span>
+          <span className="studonium-planet-product-footer"><span>Ver evoluciones <span aria-hidden="true">›</span></span><span className="studonium-planet-price"><StudoniumCoin size={23} className="studonium-planet-coin" />{formatCoins(planet.price)}</span></span>
         </button>
       </article>)}
     </div>

@@ -30,7 +30,7 @@
 .studonium-frame-store-art { width: 190px; max-width: 100%; aspect-ratio: 1; margin: 0 auto 20px; font-size: 50px; }
 .studonium-frame-store-card h3 { margin: 12px 0 9px; color: #996d9e; font-size: 22px; letter-spacing: -.4px; }
 .studonium-frame-store-card > p { margin: 0 0 16px; color: #b58f9e; font-size: 11px; line-height: 1.9; }
-.studonium-frame-price { display: block; margin: 18px 0; color: #b18a54; font-size: 16px; }
+.studonium-frame-price { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 18px 0; color: #b18a54; font-size: 16px; }
 .studonium-frame-store-card > button { width: 100%; }
 .studonium-frame-store-card button:disabled { opacity: .5; cursor: not-allowed; }
 .studonium-frame-buy-confirm { padding: 12px; margin-top: 15px; border: 1px solid #e3cae8; border-radius: 12px; background: #fff9fd; }

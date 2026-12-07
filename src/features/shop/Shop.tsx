@@ -6,6 +6,7 @@ import FrameStore from '../frames/FrameStore';
 import PlanetStore from '../planets/PlanetStore';
 import type { LocalProfile } from '../profile/profile.storage';
 import type { WalletController } from './useWallet';
+import StudoniumCoin from '../../shared/StudoniumCoin';
 import './shop.css';
 
 interface ShopProps {
@@ -29,7 +30,7 @@ function PackageNotice({ coins, onClose }: { coins: number; onClose: () => void 
 
   return (
     <dialog ref={ref} className="studonium-shop-notice" aria-labelledby="shop-notice-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
-      <span className="studonium-shop-notice-star" aria-hidden="true">✧</span>
+      <StudoniumCoin size={64} className="studonium-shop-notice-star" />
       <h2 id="shop-notice-title">Un poquito más adelante</h2>
       <p>El paquete de {formatCoins(coins)} monedas estará disponible cuando abramos las compras.</p>
       <p>Por ahora no se realizan cobros ni se añaden monedas a tu saldo.</p>
@@ -75,7 +76,7 @@ export default function Shop({ category, onCategoryChange, wallet, profile, onOp
                 <article key={pack.coins} className={`studonium-shop-package package-${index}`}>
                   <div className="studonium-shop-coin-art" aria-hidden="true">
                     <span className="studonium-shop-package-spark">✧</span>
-                    {Array.from({ length: index + 1 }, (_, coinIndex) => <i key={coinIndex} className={`studonium-shop-coin coin-${coinIndex}`}>✦</i>)}
+                    {Array.from({ length: index + 1 }, (_, coinIndex) => <StudoniumCoin key={coinIndex} size={68} className={`studonium-shop-coin coin-${coinIndex}`} />)}
                   </div>
                   <h3>{formatCoins(pack.coins)} <span>monedas</span></h3>
                   <p className="studonium-shop-price">{formatPrice(pack.priceCents)}</p>

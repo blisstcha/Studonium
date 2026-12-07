@@ -3,6 +3,7 @@ import { AVATAR_FRAMES } from './frames.catalog';
 import FramedAvatar from './FramedAvatar';
 import type { LocalProfile } from '../profile/profile.storage';
 import type { WalletController } from '../shop/useWallet';
+import StudoniumCoin from '../../shared/StudoniumCoin';
 import './frames.css';
 
 interface FrameStoreProps {
@@ -39,7 +40,7 @@ export default function FrameStore({ profile, wallet, onOpenInventory }: FrameSt
           return <article key={frame.id} className="studonium-frame-store-card">
             <div className="studonium-frame-store-art"><FramedAvatar src={profile.avatar} name={profile.displayName} frameId={frame.id} /></div>
             <span className="studonium-frame-owned-label">{owned ? 'ADQUIRIDO' : 'MARCO DE PERFIL'}</span>
-            <h3>{frame.name}</h3><p>{frame.description}</p><strong className="studonium-frame-price">{frame.price} monedas</strong>
+            <h3>{frame.name}</h3><p>{frame.description}</p><strong className="studonium-frame-price"><StudoniumCoin />{frame.price} monedas</strong>
             {owned ? <button type="button" className="studonium-shop-primary" onClick={onOpenInventory}>Ver en mi inventario ↗</button> : <button type="button" className="studonium-shop-primary" disabled={!affordable || Boolean(wallet.error)} onClick={() => setConfirmId(frame.id)}>{affordable ? 'Comprar marco' : 'Monedas insuficientes'}</button>}
             {!owned && confirmId === frame.id && <div className="studonium-frame-buy-confirm" role="group" aria-label="Confirmar compra del marco"><p>¿Comprar por {frame.price} monedas? Se descontarán de tu saldo local.</p><button type="button" onClick={() => setConfirmId(null)}>Cancelar</button><button type="button" onClick={() => purchase(frame.id)}>Sí, comprar</button></div>}
           </article>;
