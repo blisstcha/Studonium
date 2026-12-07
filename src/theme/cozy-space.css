@@ -7,13 +7,19 @@
   --space-border: #d7c3e5;
   --space-shadow: 0 3px 0 #cbb6dc25, 0 9px 26px #7955890c, inset 0 1px 0 #fff;
   --space-purple: #77518e;
-  background-color: #f6f0f8;
-  background-image: url('../assets/cosmic-pattern.svg'),
-    radial-gradient(ellipse 75% 530px at 5% 0, #e6d9f4b8, transparent),
-    radial-gradient(ellipse 65% 650px at 100% 400px, #f8e6e2b3, transparent),
-    radial-gradient(ellipse 90% 600px at 10% 1100px, #e5e9f5a6, transparent),
-    linear-gradient(155deg, #f8f2f7, #faf4e9 65%, #eee6f6);
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  position: relative;
+  isolation: isolate;
+  background: #f7f0fa;
+}
+
+/* A fixed decorative layer keeps the soft moons visible on long pages, including iOS. */
+.app-shell::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('../assets/cosmic-soft.webp') center / cover no-repeat;
+  content: '';
+  pointer-events: none;
 }
 
 .topbar {
@@ -44,7 +50,7 @@
 .nav-item:hover:not(.active) { background: #eee2f4; }
 
 :is(.studonium-calendar-month, .studonium-calendar-details,
-  .studonium-focus-clock-card, .studonium-focus-settings, .studonium-focus-rewards,
+  .studonium-focus-clock-card, .studonium-focus-settings,
   .studonium-planner-card, .studonium-profile-identity, .studonium-profile-card,
   .studonium-frames-inventory, .studonium-frame-store-card, .studonium-frame-inventory-card,
   .studonium-shop-package, .studonium-planet-product, .studonium-planet-inventory-card) {
@@ -67,19 +73,6 @@
   border-radius: 22px;
   background: linear-gradient(135deg, #fffdfa, #fffaff);
   box-shadow: var(--space-shadow);
-}
-
-.studonium-home-agenda::after {
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  z-index: -1;
-  width: 100px;
-  height: 70px;
-  background: url('../assets/cozy-orbit.svg') center / contain no-repeat;
-  opacity: .33;
-  content: '';
-  pointer-events: none;
 }
 
 .studonium-home-card-heading h2 { color: #76508b; }
@@ -163,11 +156,8 @@
 }
 
 .studonium-focus-clock-card {
-  background: url('../assets/cosmic-pattern.svg') center top / 440px 720px repeat,
-    radial-gradient(ellipse at 50% 40%, #fffafc 10%, #f3e8fa 65%, #eaddf4);
+  background: radial-gradient(ellipse at 50% 40%, #fffafc 10%, #f3e8fa 65%, #eaddf4);
 }
-
-.studonium-focus-rewards { --space-border: #e6d5b8; }
 
 .studonium-focus-spark {
   border-radius: 50%;
@@ -181,8 +171,7 @@
 }
 
 .studonium-calendar-toolbar {
-  background: url('../assets/cozy-orbit.svg') right 80px center / 100px 70px no-repeat,
-    radial-gradient(ellipse at 100% 0, #fff1d2, transparent 75%),
+  background: radial-gradient(ellipse at 100% 0, #fff1d2, transparent 75%),
     linear-gradient(110deg, #ebddf5, #f8f0fc);
 }
 
@@ -191,7 +180,6 @@
 .studonium-planet-product.tone-candy { border-color: #e5c4d2; }
 
 @media (max-width: 700px) {
-  .app-shell { background-position: center top, left top, right top, left top, left top; }
   .main-content { padding-top: 16px; }
   .topbar { gap: 8px; padding: 10px 12px; border-radius: 18px; }
   .topbar .page-label { overflow-wrap: anywhere; }

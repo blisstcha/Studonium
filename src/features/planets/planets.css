@@ -3,8 +3,8 @@
 .studonium-planet-product.tone-candy { border-color: #ecd0db; background: radial-gradient(ellipse at 50% 20%, #ffe1ea, transparent 65%), #fff7f0; }
 .studonium-planet-preview-button { display: block; width: 100%; padding: 22px; border: 0; background: transparent; color: #9474a2; text-align: left; }
 .studonium-planet-preview-button:hover .studonium-planet-product-art img { transform: translateY(-4px); }
-.studonium-planet-product-art { display: grid; place-items: center; height: 245px; margin-bottom: 15px; }
-.studonium-planet-product-art img { width: 100%; max-width: 280px; height: 100%; object-fit: contain; transition: transform 180ms ease; }
+.studonium-planet-product-art { display: grid; place-items: center; height: 190px; margin-bottom: 15px; }
+.studonium-planet-product-art img { width: 100%; max-width: 220px; height: 100%; object-fit: contain; transition: transform 180ms ease; }
 .studonium-planet-owned-label { display: inline-block; color: #a183af; font-size: 8px; font-weight: 750; letter-spacing: 1px; line-height: 1.8; }
 .studonium-planet-preview-button h3 { margin: 8px 0; color: #79508e; font-size: 25px; letter-spacing: -.5px; }
 .studonium-planet-preview-button p { margin: 0; min-height: 40px; color: #a086aa; font-size: 12px; line-height: 1.8; }
@@ -16,10 +16,10 @@
 .studonium-planet-inventory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .studonium-planet-inventory-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 17px; border: 1px solid #e6d9ed; border-radius: 18px; background: #fffcff; }
 .studonium-planet-inventory-card.is-equipped { border-color: #bda0d0; background: #f5eafa; box-shadow: inset 0 0 0 1px #ddc9e8; }
-.studonium-planet-inventory-art { flex: 0 0 85px; width: 85px; height: 85px; padding: 0; border: 0; border-radius: 14px; background: #f8f2fc; }
+.studonium-planet-inventory-art { flex: 0 0 85px; width: 85px; height: 85px; padding: 0; border: 0; background: transparent; }
 .studonium-planet-inventory-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .studonium-planet-inventory-card > div { min-width: 0; }
-.studonium-planet-inventory-card h3 { margin: 5px 0 9px; color: #9774a6; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.studonium-planet-inventory-card :is(h3, h4) { margin: 5px 0 9px; color: #9774a6; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .studonium-planet-equip { min-height: 35px; padding: 8px 10px; border: 1px solid #dac5e5; border-radius: 9px; background: #efe2f7; color: #9670a9; font-size: 10px; font-weight: 700; }
 .studonium-planet-message { margin: 10px 0; color: #9981a5; font-size: 11px; line-height: 1.8; }
 .studonium-planet-message:empty { margin: 0; }
@@ -33,14 +33,14 @@
 .studonium-planet-evolutions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 24px 0; }
 .studonium-planet-evolutions figure { min-width: 0; margin: 0; }
 .studonium-planet-evolution-art { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f8f1ff88, transparent 70%); }
-.studonium-planet-evolution-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.studonium-planet-evolutions .stage-0 img { transform: scale(.72); }
-.studonium-planet-evolutions .stage-1 img { transform: scale(.88); }
+.studonium-planet-evolution-art img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(.85); }
+.studonium-planet-evolutions .stage-0 img { transform: scale(.62); }
+.studonium-planet-evolutions .stage-1 img { transform: scale(.75); }
 .studonium-planet-evolutions figcaption > span { display: block; margin-top: 8px; color: #9771a7; font-size: 11px; font-weight: 700; }
 .studonium-planet-evolutions figcaption small { display: block; margin-top: 6px; color: #b09abc; font-size: 9px; line-height: 1.7; }
 .studonium-planet-dialog-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .studonium-planet-buy { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 175px; min-height: 48px; padding: 11px 22px; border: 1px solid #9571aa; border-radius: 14px; background: linear-gradient(110deg, #a382b9, #88649f); color: #fffaf1; box-shadow: 0 3px 0 #75518e24; font-size: 18px; font-weight: 750; }
 .studonium-planet-dialog button:disabled, .studonium-planet-store button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 1100px) { .studonium-planet-inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .studonium-planet-catalog { grid-template-columns: 1fr; gap: 16px; } .studonium-planet-preview-button { padding: 20px; } .studonium-planet-product-art { height: 210px; } .studonium-planet-inventory-grid { grid-template-columns: 1fr; } .studonium-planet-dialog { padding: 23px 15px; border-radius: 22px; } .studonium-planet-dialog h2 { font-size: 23px; } .studonium-planet-evolutions { gap: 5px; margin: 20px 0; } .studonium-planet-evolutions figcaption > span { font-size: 10px; } .studonium-planet-evolutions figcaption small { font-size: 8px; } .studonium-planet-eyebrow { font-size: 7px; } .studonium-planet-close, .studonium-planet-equip, .studonium-planet-secondary { min-height: 44px; } .studonium-planet-close { width: 44px; } }
+@media (max-width: 700px) { .studonium-planet-catalog { grid-template-columns: 1fr; gap: 16px; } .studonium-planet-preview-button { padding: 18px; } .studonium-planet-product-art { height: 165px; } .studonium-planet-inventory-grid { grid-template-columns: 1fr; } .studonium-planet-dialog { padding: 23px 15px; border-radius: 22px; } .studonium-planet-dialog h2 { font-size: 23px; } .studonium-planet-evolutions { gap: 5px; margin: 20px 0; } .studonium-planet-evolutions figcaption > span { font-size: 10px; } .studonium-planet-evolutions figcaption small { font-size: 8px; } .studonium-planet-eyebrow { font-size: 7px; } .studonium-planet-close, .studonium-planet-equip, .studonium-planet-secondary { min-height: 44px; } .studonium-planet-close { width: 44px; } }
 @media (prefers-reduced-motion: reduce) { .studonium-planet-product-art img { transition: none; } .studonium-planet-preview-button:hover .studonium-planet-product-art img { transform: none; } }

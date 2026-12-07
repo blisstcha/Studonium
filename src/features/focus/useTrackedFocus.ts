@@ -29,7 +29,15 @@ export function useTrackedFocus(onCompleted: (session: StudySession) => void) {
     if (!flush()) return false;
     const session = active.current.session;
     if (!session.completedAt) session.completedAt = new Date().toISOString();
-    try { saveStudySession(session); active.current = null; setWarning(''); onCompleted(session); return true; }
+    try {
+      saveStudySession(session);
+      active.current = null;
+      setRunId(null);
+      setWarning('');
+      display(createTimer(session.minutes));
+      onCompleted(session);
+      return true;
+    }
     catch { setWarning('El tiempo ya está guardado, pero falta registrar la sesión completada. Reintenta antes de cerrar la página.'); return false; }
   }
   function update() {

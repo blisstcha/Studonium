@@ -17,7 +17,7 @@
 .studonium-frame-inventory-card { display: flex; align-items: center; gap: 18px; min-width: 0; padding: 18px; border: 1px solid #edd9df; border-radius: 18px; background: #fff5f2; }
 .studonium-frame-inventory-card.is-equipped { border-color: #cbb1dc; background: #faf2fd; }
 .studonium-frame-preview { flex-shrink: 0; width: 128px; height: 128px; font-size: 36px; }
-.studonium-frame-inventory-card h3 { margin: 8px 0; color: #916b96; font-size: 16px; }
+.studonium-frame-inventory-card :is(h3, h4) { margin: 8px 0; color: #916b96; font-size: 16px; }
 .studonium-frame-inventory-card p { margin: 0 0 13px; color: #b08d9d; font-size: 10px; line-height: 1.8; }
 .studonium-frame-owned-label { display: inline-block; padding: 5px 8px; border-radius: 7px; background: #f1e3ee; color: #a57fa9; font-size: 8px; font-weight: 750; letter-spacing: .7px; }
 .studonium-frame-inventory-card button { min-height: 41px; padding: 9px 14px; border: 1px solid #d5bce1; border-radius: 11px; background: #ebdcf5; color: #946ca8; font-size: 11px; font-weight: 700; }
@@ -44,6 +44,6 @@
   .studonium-profile-topbar-avatar.has-frame { width: 44px; height: 44px; }
   .studonium-frame-inventory-card { flex-direction: row; text-align: left; gap: 13px; padding: 15px; }
   .studonium-frame-preview { width: 100px; height: 100px; font-size: 28px; }
-  .studonium-frame-inventory-card h3 { font-size: 14px; }
+  .studonium-frame-inventory-card :is(h3, h4) { font-size: 14px; }
   .studonium-frame-inventory-card button { min-height: 44px; }
 }

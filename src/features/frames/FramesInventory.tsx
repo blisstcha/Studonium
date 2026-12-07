@@ -5,10 +5,12 @@ import type { LocalProfile } from '../profile/profile.storage';
 import type { WalletController } from '../shop/useWallet';
 import './frames.css';
 
-export default function FramesInventory({ profile, wallet }: { profile: LocalProfile; wallet: WalletController }) {
+export default function FramesInventory({ profile, wallet, embedded = false }: { profile: LocalProfile; wallet: WalletController; embedded?: boolean }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const owned = AVATAR_FRAMES.filter((frame) => wallet.ownedFrameIds.includes(frame.id));
+  const Heading = embedded ? 'h3' : 'h2';
+  const ItemHeading = embedded ? 'h4' : 'h3';
 
   function toggleFrame(id: string) {
     try {
@@ -22,15 +24,15 @@ export default function FramesInventory({ profile, wallet }: { profile: LocalPro
   }
 
   return (
-    <section id="profile-frames-inventory" className="studonium-frames-inventory" tabIndex={-1} aria-labelledby="profile-frames-title">
-      <div className="studonium-frames-heading"><div><p>PEQUEÑOS DETALLES, MUCHO DE TI</p><h2 id="profile-frames-title">Inventario de marcos</h2></div><span>{owned.length} {owned.length === 1 ? 'adquirido' : 'adquiridos'}</span></div>
+    <section id="profile-frames-inventory" className={`studonium-frames-inventory${embedded ? ' is-embedded' : ''}`} tabIndex={-1} aria-labelledby="profile-frames-title">
+      <div className="studonium-frames-heading"><div><Heading id="profile-frames-title">Marcos</Heading></div><span>{owned.length} {owned.length === 1 ? 'adquirido' : 'adquiridos'}</span></div>
       {wallet.error && <p className="studonium-frames-error" role="alert">{wallet.error}</p>}
       {error && <p className="studonium-frames-error" role="alert">{error}</p>}
       <p className="studonium-frames-message" role="status">{message}</p>
       <div className="studonium-frames-inventory-grid">
         {owned.map((frame) => <article key={frame.id} className={`studonium-frame-inventory-card ${wallet.equippedFrameId === frame.id ? 'is-equipped' : ''}`}>
           <div className="studonium-frame-preview"><FramedAvatar src={profile.avatar} name={profile.displayName} frameId={frame.id} /></div>
-          <div><span className="studonium-frame-owned-label">{wallet.equippedFrameId === frame.id ? 'EN USO' : 'ADQUIRIDO'}</span><h3>{frame.name}</h3><p>Disponible para personalizar tu foto de perfil.</p><button type="button" aria-pressed={wallet.equippedFrameId === frame.id} onClick={() => toggleFrame(frame.id)}>{wallet.equippedFrameId === frame.id ? 'Quitar marco' : 'Usar marco'}</button></div>
+          <div><span className="studonium-frame-owned-label">{wallet.equippedFrameId === frame.id ? 'EN USO' : 'ADQUIRIDO'}</span><ItemHeading>{frame.name}</ItemHeading><p>Disponible para personalizar tu foto de perfil.</p><button type="button" disabled={Boolean(wallet.error)} aria-pressed={wallet.equippedFrameId === frame.id} onClick={() => toggleFrame(frame.id)}>{wallet.equippedFrameId === frame.id ? 'Quitar marco' : 'Usar marco'}</button></div>
         </article>)}
       </div>
       {!wallet.error && owned.length === 0 && <p className="studonium-frames-message">Los marcos que adquieras en la tienda aparecerán aquí.</p>}

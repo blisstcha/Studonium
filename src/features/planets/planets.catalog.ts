@@ -26,7 +26,7 @@ export const STUDY_PLANETS: readonly StudyPlanet[] = [
     stages: [
       { image: 'planets/fantasy-seed.png', label: 'Una chispa de magia', description: 'Un pequeño mundo morado con una seta rosa luminosa y césped turquesa.' },
       { image: 'planets/fantasy-growing.png', label: 'Un mundo luminoso', description: 'Un árbol de setas resplandeciente crece junto a un sendero rosa y un arroyo de luz.' },
-      { image: 'planets/fantasy-final.png', label: 'Tu portal se ha abierto', description: 'Un gran mundo fantástico con un portal brillante, un árbol mágico y una cascada de neón.' },
+      { image: 'planets/fantasy-final-clean.webp', label: 'Tu portal se ha abierto', description: 'Un gran mundo fantástico con un portal brillante, un árbol mágico y una cascada de neón.' },
     ],
   },
   {

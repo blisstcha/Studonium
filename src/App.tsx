@@ -70,6 +70,7 @@ export default function App() {
   const [focusSnapshot, setFocusSnapshot] = useState<FocusTimer | null>(null);
   const [calendarTarget, setCalendarTarget] = useState<{ date: string; eventId?: string } | null>(null);
   const [planTarget, setPlanTarget] = useState('');
+  const [inventoryRequest, setInventoryRequest] = useState(0);
   function openAgenda(date?: string, eventId?: string) {
     setCalendarTarget(date ? { date, eventId } : null);
     setActivePage('calendar'); setNotice(''); document.getElementById('inicio')?.focus();
@@ -127,10 +128,11 @@ export default function App() {
   }
 
   function openFramesInventory() {
+    setInventoryRequest((current) => current + 1);
     setActivePage('profile');
     setNotice('');
     window.requestAnimationFrame(() => {
-      const inventory = document.getElementById('profile-frames-inventory');
+      const inventory = document.getElementById('profile-inventory');
       inventory?.focus({ preventScroll: true });
       inventory?.scrollIntoView({ block: 'start' });
     });
@@ -224,7 +226,7 @@ export default function App() {
         </header>
         <CalendarReminders />
         {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} onOpenFocus={openFocus} />}
-        {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} />}
+        {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} inventoryRequest={inventoryRequest} />}
         {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => openAgenda()} targetPlanId={planTarget} />}
         {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} target={calendarTarget} />}
         <div hidden={activePage !== 'focus'}>
