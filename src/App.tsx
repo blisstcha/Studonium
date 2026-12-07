@@ -15,6 +15,8 @@ import { useWallet } from './features/shop/useWallet';
 import { formatCoins } from './features/shop/shop.catalog';
 import type { ShopCategory } from './features/shop/shop.catalog';
 import FramedAvatar from './features/frames/FramedAvatar';
+import Home from './features/home/Home';
+import type { FocusTimer } from './features/focus/focus.timer';
 
 type IconName = 'home' | 'calendar' | 'focus' | 'social' | 'profile' | 'shop';
 
@@ -56,38 +58,7 @@ const navigation: { name: IconName; label: string }[] = [
   { name: 'profile', label: 'Perfil' },
 ];
 
-const initialGoals = [
-  {
-    id: 1,
-    subject: 'Biología',
-    title: 'Repasar la célula',
-    detail: 'Tema 3 · Repaso de conceptos',
-    duration: '45 min',
-    color: 'mint',
-    done: true,
-  },
-  {
-    id: 2,
-    subject: 'Matemáticas',
-    title: 'Un poquito de integrales',
-    detail: 'Tema 5 · Ejercicios prácticos',
-    duration: '50 min',
-    color: 'peach',
-    done: false,
-  },
-  {
-    id: 3,
-    subject: 'Historia',
-    title: 'Ordenar mis apuntes',
-    detail: 'Tema 2 · Revolución industrial',
-    duration: '25 min',
-    color: 'lavender',
-    done: false,
-  },
-];
-
 export default function App() {
-  const [goals, setGoals] = useState(initialGoals);
   const [notice, setNotice] = useState('');
   const [sessionToReview, setSessionToReview] = useState<StudySession | null>(null);
   const [activePage, setActivePage] = useState<'home' | 'calendar' | 'focus' | 'profile' | 'shop' | 'planner'>('home');
@@ -95,6 +66,16 @@ export default function App() {
   const planner = usePlanner();
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [focusBusy, setFocusBusy] = useState(false);
+  const [focusSnapshot, setFocusSnapshot] = useState<FocusTimer | null>(null);
+  const [calendarTarget, setCalendarTarget] = useState<{ date: string; eventId?: string } | null>(null);
+  const [planTarget, setPlanTarget] = useState('');
+  function openAgenda(date?: string, eventId?: string) {
+    setCalendarTarget(date ? { date, eventId } : null);
+    setActivePage('calendar'); setNotice(''); document.getElementById('inicio')?.focus();
+  }
+  function openPlan(id: string) {
+    setPlanTarget(id); setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus();
+  }
   useEffect(() => {
     if (!planner.error && selectedPlanId && !planner.data.plans.some((plan) => plan.id === selectedPlanId)) {
       setSelectedPlanId('');
@@ -111,7 +92,7 @@ export default function App() {
     setNotice('');
     document.getElementById('inicio')?.focus();
   }
-  function openPlanner() { setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus(); }
+  function openPlanner() { setPlanTarget(''); setActivePage('planner'); setNotice(''); document.getElementById('inicio')?.focus(); }
   const wallet = useWallet();
   const [shopCategory, setShopCategory] = useState<ShopCategory>('coins');
 
@@ -160,24 +141,14 @@ export default function App() {
     document.getElementById('inicio')?.focus();
   }
 
-  const completed = goals.filter((goal) => goal.done).length;
-
-  function toggleGoal(id: number) {
-    setGoals((current) =>
-      current.map((goal) =>
-        goal.id === id ? { ...goal, done: !goal.done } : goal
-      )
-    );
-  }
-
   function showUpcoming(label: string) {
     setNotice(
-      `${label} llegará próximamente. Por ahora puedes explorar Inicio y marcar tus objetivos de ejemplo.`
+      `${label} llegará próximamente.`
     );
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${activePage === 'home' ? 'is-home' : ''}`}>
       <aside className="sidebar">
         <a className="brand" href="#inicio" aria-label="Studonium, inicio">
           <span className="brand-symbol" aria-hidden="true">
@@ -199,6 +170,7 @@ export default function App() {
               aria-current={item.name === activePage ? 'page' : undefined}
               onClick={() => {
                 if (item.name === 'home' || item.name === 'calendar' || item.name === 'focus' || item.name === 'profile' || item.name === 'shop') {
+                  if (item.name === 'calendar') setCalendarTarget(null);
                   setActivePage(item.name);
                   setNotice('');
                   document.getElementById('inicio')?.focus();
@@ -232,17 +204,13 @@ export default function App() {
 
       <main id="inicio" className="main-content" tabIndex={-1}>
         <header className="topbar">
-          <span className="page-label">
-            {activePage === 'home'
-              ? 'Tu espacio de estudio'
-              : activePage === 'planner' ? 'Tu plan de examen' : activePage === 'calendar' ? 'Tu agenda personal' : activePage === 'profile' ? 'Tu pequeño universo' : activePage === 'shop' ? 'Tu tienda Studonium' : 'Tu espacio de concentración'}
-          </span>
+          {activePage === 'home' ? <h1 className="studonium-home-greeting" title={`Hola, ${profile.displayName}`}>Hola, {profile.displayName}</h1> : <span className="page-label">{activePage === 'planner' ? 'Tu plan de examen' : activePage === 'calendar' ? 'Tu agenda personal' : activePage === 'profile' ? 'Tu pequeño universo' : activePage === 'shop' ? 'Tu tienda Studonium' : 'Tu espacio de concentración'}</span>}
           <div className="user-area">
             <div className="studonium-wallet">
               <span className="studonium-wallet-value" aria-label={wallet.balance === null ? 'Saldo no disponible' : `${wallet.balance} monedas`}>{wallet.balance === null ? '—' : formatCoins(wallet.balance)}</span>
               <button type="button" className="studonium-wallet-add" aria-label="Comprar monedas" title="Comprar monedas" onClick={openCoinShop}>＋</button>
             </div>
-            <span className="demo-tag">{activePage === 'home' ? 'Vista de ejemplo' : 'Modo local'}</span>
+            {activePage !== 'home' && <span className="demo-tag">Modo local</span>}
             <button
               className={`avatar studonium-profile-topbar-avatar ${wallet.equippedFrameId ? 'has-frame' : ''}`}
               type="button"
@@ -256,207 +224,14 @@ export default function App() {
         <CalendarReminders />
         {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} profile={profile} onOpenInventory={openFramesInventory} onOpenFocus={openFocus} />}
         {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} />}
-        {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => setActivePage('calendar')} />}
-        {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} />}
+        {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => openAgenda()} targetPlanId={planTarget} />}
+        {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} target={calendarTarget} />}
         <div hidden={activePage !== 'focus'}>
-          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} planetId={wallet.equippedPlanetId} />
+          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} onTimerChange={setFocusSnapshot} planetId={wallet.equippedPlanetId} />
         </div>
 
-        <div hidden={activePage !== 'home'}>
-          <section className="greeting" aria-labelledby="greeting-title">
-            <div>
-              <p className="eyebrow">UN RATITO PARA TI Y TUS METAS</p>
-              <h1 id="greeting-title">
-                Hola, {profile.displayName}{' '}
-                <span className="wave" aria-hidden="true">
-                  ✦
-                </span>
-              </h1>
-              <p>Hoy también cuenta. Vamos paso a paso.</p>
-            </div>
-            <span className="mood-pill">
-              <span aria-hidden="true">☀</span> Modo: puedo con esto
-            </span>
-          </section>
+        {activePage === 'home' && <Home planner={planner} focus={focusSnapshot} planetId={wallet.equippedPlanetId} onOpenFocus={openFocus} onStudy={studyPlan} onOpenAgenda={openAgenda} onOpenPlan={openPlan} />}
 
-          <section className="hero-card" aria-labelledby="hero-title">
-            <div className="hero-copy">
-              <span className="hero-label">MENOS AGOBIO, MÁS A TU RITMO</span>
-              <h2 id="hero-title">
-                Tu próxima gran idea
-                <br />
-                empieza con una pausa
-                <br />
-                <span>para concentrarte.</span>
-              </h2>
-              <p>Un objetivo, un poquito de calma y tú. Lo tienes.</p>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => {
-                  setActivePage('focus');
-                  setNotice('');
-                  document.getElementById('inicio')?.focus();
-                }}
-              >
-                <Icon name="focus" />
-                Empezar concentración
-                <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-
-            <div className="hero-art" aria-hidden="true">
-              <span className="art-spark spark-one">✦</span>
-              <span className="art-spark spark-two">✧</span>
-              <span className="art-orbit" />
-              <div className="art-note">
-                one thing
-                <br />
-                at a time ♡
-              </div>
-              <div className="book book-back" />
-              <div className="book book-front">
-                <span className="book-title">
-                  my little
-                  <br />
-                  big plans
-                </span>
-                <span className="book-flower">✳</span>
-                <span className="book-lines" />
-              </div>
-              <div className="art-sticker">you got this!</div>
-            </div>
-          </section>
-
-          <section className="summary-grid" aria-label="Tu resumen de estudio">
-            <article className="card study-card">
-              <div className="card-heading">
-                <span className="icon-badge lavender">
-                  <Icon name="focus" />
-                </span>
-                <span className="small-label">TU TIEMPO DE HOY</span>
-                <span className="tiny-star" aria-hidden="true">
-                  ✦
-                </span>
-              </div>
-              <div className="study-total">
-                <strong>
-                  1 h 30 <span>min</span>
-                </strong>
-                <span>de 2 h previstas</span>
-              </div>
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-label="Tiempo estudiado hoy, ejemplo"
-                aria-valuemin={0}
-                aria-valuemax={120}
-                aria-valuenow={90}
-                aria-valuetext="1 hora y 30 minutos de 2 horas"
-              >
-                <span className="progress-fill" />
-              </div>
-              <p className="card-footnote">
-                <span>¡Ya llevas el 75 %!</span>
-                <span>Un paso más cerca ♡</span>
-              </p>
-            </article>
-
-            <article className="card exam-card">
-              <div className="card-heading">
-                <span className="icon-badge peach">
-                  <Icon name="calendar" />
-                </span>
-                <span className="small-label">PRÓXIMO EXAMEN</span>
-              </div>
-              <div className="exam-content">
-                <div>
-                  <h2>Biología celular</h2>
-                  <p>Viernes · 20 de noviembre de 2026</p>
-                  <span className="subject-tag">Biología</span>
-                </div>
-                <div className="days-badge">
-                  <strong>6</strong>
-                  <span>días</span>
-                </div>
-              </div>
-              <p className="exam-caption">Fecha y cuenta atrás de ejemplo.</p>
-            </article>
-          </section>
-
-          <div className="bottom-grid">
-            <section className="card goals-card" aria-labelledby="goals-title">
-              <div className="section-heading">
-                <div>
-                  <p className="eyebrow">POCO A POCO, LO CONSIGUES</p>
-                  <h2 id="goals-title">
-                    Tus objetivos de hoy <span>✏️</span>
-                  </h2>
-                </div>
-                <span className="count-pill">
-                  {completed}/{goals.length}
-                </span>
-              </div>
-
-              <ul className="goals-list">
-                {goals.map((goal) => (
-                  <li
-                    key={goal.id}
-                    className={goal.done ? 'goal is-done' : 'goal'}
-                  >
-                    <label className="goal-label">
-                      <input
-                        type="checkbox"
-                        checked={goal.done}
-                        onChange={() => toggleGoal(goal.id)}
-                      />
-                      <span className="goal-copy">
-                        <span className={`goal-subject ${goal.color}`}>
-                          {goal.subject}
-                        </span>
-                        <span className="goal-title">{goal.title}</span>
-                        <span className="goal-detail">{goal.detail}</span>
-                      </span>
-                      <span className="goal-duration">{goal.duration}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-
-              <p className="goals-footer" aria-live="polite">
-                {completed === goals.length
-                  ? '¡Todos los objetivos marcados! Te mereces un descanso. ✨'
-                  : `${completed} de ${goals.length} objetivos marcados. Cada pequeño paso suma.`}
-              </p>
-            </section>
-
-            <section className="rewards-card" aria-labelledby="rewards-title">
-              <span className="coming-label">PRÓXIMAMENTE</span>
-              <div className="reward-art" aria-hidden="true">
-                <span className="reward-spark left">✧</span>
-                <div className="coin coin-small">✦</div>
-                <div className="coin coin-main">✦</div>
-                <span className="reward-spark right">✦</span>
-              </div>
-              <h2 id="rewards-title">
-                Tu esfuerzo tendrá
-                <br />
-                su lado mágico.
-              </h2>
-              <p>Pequeños logros, nuevas recompensas y un universo muy tuyo.</p>
-              <span className="reward-caption">
-                Monedas · Mascotas · Personalización
-              </span>
-            </section>
-          </div>
-
-          <footer className="page-footer">
-            <span>
-              Estás construyendo algo bonito. También cuando descansas.
-            </span>
-            <span>STUDONIUM · PRIMER BOCETO</span>
-          </footer>
-        </div>
       </main>
 
       {sessionToReview && <SessionReview key={sessionToReview.id} session={sessionToReview} onFinished={(published) => {

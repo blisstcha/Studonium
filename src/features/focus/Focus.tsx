@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { FOCUS_MINUTE_STEP, formatCountdown, MAX_FOCUS_MINUTES, MIN_FOCUS_MINUTES } from './focus.timer';
+import type { FocusTimer } from './focus.timer';
 import { useTrackedFocus } from './useTrackedFocus';
 import FocusPlanet, { getFocusPlanetStage } from './FocusPlanet';
 import { getPlanet } from '../planets/planets.catalog';
@@ -25,12 +26,14 @@ interface FocusProps {
   onSelectPlan: (id: string) => void;
   onBusyChange: (busy: boolean) => void;
   planetId: string;
+  onTimerChange?: (timer: FocusTimer) => void;
 }
-export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange, planetId }: FocusProps) {
+export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange, planetId, onTimerChange }: FocusProps) {
   const [minutesInput, setMinutesInput] = useState('30');
   const [confirmReset, setConfirmReset] = useState(false);
   const tracked = useTrackedFocus(onSessionCompleted);
   const { timer, warning: historyWarning } = tracked;
+  useEffect(() => { onTimerChange?.(timer); }, [timer, onTimerChange]);
   const minutes = Number(minutesInput);
   const locked = timer.phase === 'running' || timer.phase === 'paused';
   useEffect(() => onBusyChange(locked), [locked, onBusyChange]);

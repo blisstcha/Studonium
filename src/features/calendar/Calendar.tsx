@@ -15,7 +15,7 @@ import {
 } from './calendar.dates';
 import { EVENT_LABELS } from './calendar.types';
 import type { CalendarEvent } from './calendar.types';
-import { readEvents, writeEvents } from './calendar.storage';
+import { isValidDate, readEvents, writeEvents } from './calendar.storage';
 import EventEditor from './EventEditor';
 import './calendar.css';
 import './calendar.theme.css';
@@ -43,7 +43,7 @@ function eventSchedule(event: CalendarEvent): string {
     : `${event.startTime}–${event.endTime}`;
 }
 
-export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner: PlannerState; onStudy: (id: string) => void; onOpenPlanner: () => void }) {
+export default function Calendar({ planner, onStudy, onOpenPlanner, target }: { planner: PlannerState; onStudy: (id: string) => void; onOpenPlanner: () => void; target?: { date: string; eventId?: string } | null }) {
   const [today, setToday] = useState(() => new Date());
   const [visibleMonth, setVisibleMonth] = useState(() =>
     startOfMonth(new Date()),
@@ -58,6 +58,14 @@ export default function Calendar({ planner, onStudy, onOpenPlanner }: { planner:
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [quickDeleteId, setQuickDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!target || !isValidDate(target.date)) return;
+    const date = new Date(`${target.date}T12:00:00`);
+    setVisibleMonth(startOfMonth(date)); setSelectedDate(date);
+    const event = loaded.events.find((item) => item.id === target.eventId);
+    if (event) { setEditingEvent(event); setEditorOpen(true); }
+  }, [target?.date, target?.eventId, loaded.events]);
 
   const days = getMonthDays(visibleMonth);
   const todayKey = dateKey(today);

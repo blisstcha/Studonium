@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { buildAutomaticSchedule, credited, DAY_LIMIT, dayKey, dayPending, MINUTE, planTotal, topicProgress, validDay, validStartDate } from './planner.engine';
 import { reorganizePlan, saveExamPlan, setExamPlanColor } from './planner.storage';
@@ -21,12 +21,17 @@ function freshPlan(): ExamPlan {
   return { id: uid(), name: '', subject: '', color: DEFAULT_PLAN_COLOR, startDate: dayKey(new Date()), examDate: dayKey(exam), weekdays: [0, 1, 2, 3, 4, 5, 6], dailyMinutes: DAY_LIMIT, topics: [{ id: uid(), name: '', minutes: 60 }], days: [] };
 }
 
-export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: PlannerState; onStudy: (id: string) => void; onOpenAgenda: () => void }) {
+export default function ExamPlanner({ state, onStudy, onOpenAgenda, targetPlanId }: { state: PlannerState; onStudy: (id: string) => void; onOpenAgenda: () => void; targetPlanId?: string }) {
   const [draft, setDraft] = useState(freshPlan);
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (!targetPlanId) return;
+    const frame = window.requestAnimationFrame(() => { const card = document.getElementById(`exam-plan-${targetPlanId}`); card?.focus({ preventScroll: true }); card?.scrollIntoView({ block: 'center' }); });
+    return () => window.cancelAnimationFrame(frame);
+  }, [targetPlanId]);
   const schedule = buildAutomaticSchedule(state.data, draft);
   const today = dayKey(new Date());
   const total = planTotal(draft);
@@ -96,7 +101,7 @@ export default function ExamPlanner({ state, onStudy, onOpenAgenda }: { state: P
       const activeDays = plan.days.filter((day) => !day.archived);
       const maximum = activeDays.reduce((max, day) => Math.max(max, day.minutes), 0);
       const remainingSchedule = done < planTotal(plan) ? buildAutomaticSchedule(state.data, plan, today > plan.startDate ? today : plan.startDate, true) : null;
-      return <article key={plan.id} className="studonium-planner-card">
+      return <article key={plan.id} id={`exam-plan-${plan.id}`} tabIndex={-1} className="studonium-planner-card">
         <span className="studonium-plan-badge">{done >= planTotal(plan) ? 'COMPLETADO ✓' : `EXAMEN · ${dateLabel(plan.examDate)}`}</span>
         <h2>{plan.name}</h2><p>{formatDuration(Math.floor(done / MINUTE))} estudiado de {formatRemaining(planTotal(plan))}</p>
         <progress value={done} max={planTotal(plan)} aria-label={`Progreso de ${plan.name}`} style={{ accentColor: getPlanColor(plan) }} />

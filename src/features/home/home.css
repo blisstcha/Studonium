@@ -1,0 +1,93 @@
+.app-shell.is-home .sidebar-note, .app-shell.is-home .sidebar-footer { display: none; }
+.studonium-home-greeting { min-width: 0; margin: 0; overflow: hidden; color: #59406c; font-size: clamp(20px, 2.4vw, 29px); font-weight: 750; letter-spacing: -.8px; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
+.studonium-home { padding-top: 8px; }
+.studonium-home-date { margin: 0 0 18px; color: #9c87a6; font-size: 11px; line-height: 1.6; }
+.studonium-home-date::first-letter { text-transform: uppercase; }
+.studonium-home-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.studonium-home .studonium-home-card { min-width: 0; margin: 0; padding: 20px; border: 1px solid #e3d5eb; border-radius: 21px; background: #fffdfa; box-shadow: 0 4px 16px #77528405; }
+.studonium-home-card-heading { display: flex; justify-content: space-between; align-items: center; gap: 9px; margin-bottom: 12px; }
+.studonium-home-card-heading h2 { display: flex; align-items: center; gap: 9px; margin: 0; color: #805d94; font-size: 16px; font-weight: 700; line-height: 1.5; letter-spacing: -.25px; }
+.studonium-home-card-heading h2 svg { flex-shrink: 0; color: #ad8bc3; }
+.studonium-home-card h3 { margin: 12px 0 7px; color: #9474a3; font-size: 11px; font-weight: 700; }
+.studonium-home-primary, .studonium-home-secondary { min-height: 40px; padding: 9px 13px; border: 1px solid #d6bee3; border-radius: 10px; background: #f3e8fa; color: #916aa4; font-size: 11px; font-weight: 650; line-height: 1.5; }
+.studonium-home-primary { border-color: #9b77b0; background: #9570ac; color: #fff; }
+.studonium-home-primary:hover { background: #85609d; }
+.studonium-home button:disabled { opacity: .5; cursor: not-allowed; }
+.studonium-home-text-button { min-height: 30px; padding: 4px 0; border: 0; background: transparent; color: #9a76ae; font-size: 11px; font-weight: 650; text-align: left; text-underline-offset: 3px; }
+.studonium-home-text-button:hover { text-decoration: underline; }
+.studonium-home-icon-button { display: inline-grid; place-items: center; flex-shrink: 0; width: 31px; min-height: 31px; padding: 5px; border: 1px solid #eadcf0; border-radius: 9px; background: #f9f2fd; color: #ad8abb; }
+.studonium-home-empty, .studonium-home-muted { margin: 8px 0; color: #a08aab; font-size: 11px; line-height: 1.7; }
+.studonium-home-day-events { display: grid; gap: 4px; max-height: 100px; overflow-y: auto; margin: 0; padding: 0 4px 0 0; list-style: none; }
+.studonium-home-day-events button { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 6px 0; border: 0; background: transparent; color: #9274a0; text-align: left; }
+.studonium-home-event-dot { flex-shrink: 0; width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; }
+.studonium-home-day-events strong { display: block; color: #94739f; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.studonium-home-day-events small { display: block; margin-top: 3px; color: #b19bb9; font-size: 10px; line-height: 1.6; }
+.studonium-home-exams { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studonium-home-exam { min-width: 0; padding: 8px 10px 5px; border: 1px solid #eee2ef; border-left: 3px solid #c5abda; border-radius: 12px; background: #fcf8ff; }
+.studonium-home-exam-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+.studonium-home-exam-heading strong { color: #8d689d; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.studonium-home-countdown { flex-shrink: 0; padding: 3px 7px; border: 1px solid #edddbd; border-radius: 8px; background: #fff4dc; color: #b19357; font-size: 9px; line-height: 1.6; }
+.studonium-home-exam-meta { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.studonium-home-exam-meta p { margin: 4px 0; color: #a38bab; font-size: 10px; line-height: 1.7; }
+.studonium-home-exam-meta .studonium-home-text-button, .studonium-home-exam-progress .studonium-home-text-button { flex-shrink: 0; min-height: 26px; font-size: 10px; }
+.studonium-home-progress { height: 8px; overflow: hidden; border: 1px solid #e5d7ed; border-radius: 12px; background: #efe7f5; }
+.studonium-home-progress > span { display: block; height: 100%; border-radius: inherit; background: #bd9bd2; }
+.studonium-home-exam-progress { display: flex; align-items: center; gap: 9px; }
+.studonium-home-exam-progress .studonium-home-progress { flex: 1; height: 6px; }
+.studonium-home-exam-progress > span { color: #a989ba; font-size: 9px; }
+.studonium-home-more { margin-top: 10px; }
+.studonium-home-more summary { padding: 5px 0; color: #a183b1; font-size: 10px; cursor: pointer; }
+.studonium-home .studonium-home-focus { background: radial-gradient(ellipse at 30% 30%, #f4e9fb, transparent 70%), #fffbff; }
+.studonium-home-focus-summary { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.studonium-home-focus-dial { position: relative; flex: 0 0 145px; width: 145px; aspect-ratio: 1; }
+.studonium-home-focus-summary > div:last-child { min-width: 0; flex: 1; }
+.studonium-home-focus-summary p { margin: 0 0 7px; color: #9a77a7; font-size: 12px; line-height: 1.7; }
+.studonium-home-focus-summary .studonium-home-muted { display: block; font-size: 10px; }
+.studonium-home-focus-summary button { display: block; margin-top: 12px; }
+.studonium-home-session-state { padding: 4px 7px; border-radius: 9px; background: #eaf0e2; color: #91a47e; font-size: 9px; }
+.studonium-home-next-target { margin-top: 14px; padding: 12px; border: 1px solid #e3d4ec; border-radius: 12px; background: #fffafd; }
+.studonium-home-next-target > span { display: block; margin-bottom: 5px; color: #b094bf; font-size: 9px; }
+.studonium-home-next-target strong { color: #9a76a8; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.studonium-home-next-target p { margin: 4px 0; color: #b099bb; font-size: 10px; line-height: 1.7; }
+.studonium-home .studonium-home-study { background: linear-gradient(130deg, #fffdfa, #fff7e6); }
+.studonium-home-study-total { margin: 4px 0 5px; color: #927149; font-size: clamp(25px, 2.6vw, 33px); font-weight: 750; letter-spacing: -.7px; line-height: 1.4; }
+.studonium-home-study .studonium-home-progress { margin: 15px 0 10px; border-color: #ecddc5; background: #f7ebd8; }
+.studonium-home-study .studonium-home-progress > span { background: #ddbd7a; }
+.studonium-home-study-status { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; color: #b3996b; font-size: 11px; line-height: 1.7; }
+.studonium-home-study-status strong { color: #af8d54; }
+.studonium-home-goal-edit { margin-top: 13px; padding-top: 10px; border-top: 1px dashed #e6d7bd; }
+.studonium-home-goal-edit .studonium-duration-field { margin: 8px 0 12px; background: #fffcf5; }
+.studonium-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.studonium-home .studonium-home-tasks { background: #fffdfa; }
+.studonium-home-task-count { flex-shrink: 0; padding: 4px 7px; border-radius: 8px; background: #f1e7f8; color: #a286b3; font-size: 10px; }
+.studonium-home-task-add { display: flex; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+.studonium-home input:not([type="checkbox"]) { min-width: 0; min-height: 40px; padding: 10px 11px; border: 1px solid #dfcde9; border-radius: 10px; background: #fffaff; color: #9273a0; font: inherit; font-size: 12px; }
+.studonium-home-task-add > input { flex: 1; width: 100%; }
+.studonium-home-quick-list { display: grid; align-content: start; gap: 9px; max-height: 260px; overflow-y: auto; margin: 0; padding: 0 3px 0 0; list-style: none; }
+.studonium-home-quick-task { min-width: 0; padding: 9px 0; border-bottom: 1px dashed #eee3f2; }
+.studonium-home-quick-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.studonium-home-quick-row > label { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1; color: #a080ae; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.studonium-home-quick-row input { flex-shrink: 0; width: 17px; height: 17px; margin: 2px 0 0; accent-color: #b28dc9; }
+.studonium-home-quick-task.is-completed .studonium-home-quick-row > label > span { color: #b5a7bc; text-decoration: line-through; }
+.studonium-home-quick-task.is-completed { opacity: .78; }
+.studonium-home-row-tools { display: flex; align-items: center; gap: 4px; }
+.studonium-home-row-tools .studonium-home-icon-button { width: 27px; min-height: 27px; padding: 4px; border-color: transparent; background: #f8f2fb; }
+.studonium-home-row-tools svg { width: 15px; height: 15px; }
+.studonium-home-task-edit { display: grid; gap: 8px; margin-top: 10px; }
+.studonium-home-origin { display: inline-block; margin-bottom: 8px; padding: 3px 7px; border-radius: 7px; background: #f0e5f7; color: #a184b1; font-size: 9px; line-height: 1.6; }
+.studonium-home-origin.origin-agenda { background: #eaf0e4; color: #91a37e; }
+.studonium-home-origin.origin-plan { background: #fbf0d7; color: #b49b63; }
+.studonium-home .studonium-home-overdue { margin-top: 18px; background: #fcf9fe; }
+.studonium-home-overdue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 15px; }
+.studonium-home-overdue-list { display: grid; align-content: start; gap: 11px; max-height: 290px; overflow-y: auto; margin: 0; padding: 0 3px 0 0; list-style: none; }
+.studonium-home-overdue-list > li { padding: 11px; border: 1px solid #e9dfee; border-radius: 12px; background: #fffdfb; }
+.studonium-home-overdue-list strong { display: block; color: #a182ad; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.studonium-home-overdue-list p { margin: 5px 0; color: #b09abc; font-size: 11px; line-height: 1.7; }
+.studonium-home-overdue-grid > .studonium-home-quick-list { padding: 10px; border: 1px solid #e9deee; border-radius: 12px; background: #fffdfb; }
+.studonium-home-reorganize { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e8ddee; }
+.studonium-home-error, .studonium-home-message { margin: 8px 0 13px; padding: 11px 13px; border: 1px solid #e8d9ba; border-radius: 12px; background: #fff6e3; color: #b09566; font-size: 11px; line-height: 1.8; }
+.studonium-home-message { border-color: #dce5d2; background: #f3f7ed; color: #92a57f; }
+@media (max-width: 1200px) { .studonium-home-focus-dial { flex-basis: 120px; width: 120px; } .studonium-home-focus-summary { gap: 12px; } }
+@media (max-width: 1000px) { .studonium-home-grid { grid-template-columns: 1fr; gap: 15px; } .studonium-home-focus-dial { flex-basis: 140px; width: 140px; } }
+@media (max-width: 700px) { .studonium-home .studonium-home-card { padding: 17px; border-radius: 18px; } .studonium-home-card-heading h2 { font-size: 15px; } .studonium-home-date { margin-bottom: 14px; font-size: 10px; } .studonium-home-focus-dial { flex-basis: 120px; width: 120px; } .studonium-home input:not([type="checkbox"]), .studonium-home select { font-size: 16px; } .studonium-home-primary, .studonium-home-secondary { min-height: 44px; } .studonium-home-card-heading .studonium-home-icon-button { width: 38px; min-height: 38px; } .studonium-home-row-tools .studonium-home-icon-button { width: 32px; min-height: 36px; } }
+@media (max-width: 360px) { .studonium-home-focus-dial { flex-basis: 100px; width: 100px; } .studonium-home-focus-summary { gap: 10px; } .studonium-home-focus-summary .studonium-home-primary { padding-inline: 9px; font-size: 10px; } .studonium-home-exam-heading { flex-wrap: wrap; } }
