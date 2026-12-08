@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { buildAutomaticSchedule, credited, dayAppliedCredit, dayKey, MINUTE, planTotal, topicProgress, validDay, validStartDate } from './planner.engine.ts';
 import type { CreditMode, ExamPlan, FocusRun, PlannerData, PlannerState, StudySlice } from './planner.types';
 import { validPlanColor } from './planner.colors.ts';
-import { assertEventUnchanged, CALENDAR_KEY, deleteCalendarEvent, isCalendarEvent, notifyCalendarChange, requireEvents, saveCalendarEvent, validateEvents } from '../calendar/calendar.storage.ts';
+import { assertEventUnchanged, CALENDAR_KEY, deleteCalendarEvent, isCalendarEvent, notifyCalendarChange, readEvents, requireEvents, saveCalendarEvent, validateEvents } from '../calendar/calendar.storage.ts';
 import type { CalendarEvent } from '../calendar/calendar.types';
 import { guardedStorageWrite, stableSnapshot, STORAGE_CONFLICT } from '../../shared/local.transaction.ts';
+import { eventStudyTarget, isStudyTarget, planStudyTarget } from '../study/study.targets.ts';
+import { notifyExamRecords, prepareExamRetention } from '../study/exam-records.storage.ts';
 
 export const PLANNER_KEY = 'studonium.planner.v1';
 const CHANGE = 'studonium:planner-changed';
@@ -28,6 +30,7 @@ function validRun(value: unknown): value is FocusRun {
   if (!value || typeof value !== 'object') return false;
   const r = value as FocusRun;
   return typeof r.id === 'string' && !!r.id && (r.planId === null || typeof r.planId === 'string') && (r.creditMode === undefined || r.creditMode === 'daily' || r.creditMode === 'advance') && Array.isArray(r.days) && new Set(r.days.map((d) => d.date)).size === r.days.length &&
+    (r.studyTarget === undefined || isStudyTarget(r.studyTarget)) &&
     r.days.every((d) => d && validDay(d.date) && finite(d.studiedMs) && finite(d.creditedMs) && d.creditedMs <= d.studiedMs &&
       (d.allocations === undefined || (Array.isArray(d.allocations) && d.allocations.every((a) => a && validDay(a.date) && finite(a.ms) && optionalId(a.revision)) && d.allocations.reduce((sum, a) => sum + a.ms, 0) <= d.creditedMs + 1)));
 }
@@ -46,12 +49,22 @@ function announce() { window.dispatchEvent(new Event(CHANGE)); }
 function context() {
   const raw = { [PLANNER_KEY]: localStorage.getItem(PLANNER_KEY), [CALENDAR_KEY]: localStorage.getItem(CALENDAR_KEY) };
   const data = requirePlanner(); const events = requireEvents();
-  return { data, events, raw, snapshot: stableSnapshot(raw) };
+  const backfilledIds: string[] = [];
+  for (const run of data.runs) {
+    const plan = data.plans.find((item) => item.id === run.planId);
+    if (!run.studyTarget && plan) { run.studyTarget = planStudyTarget(plan, events); backfilledIds.push(run.id); }
+  }
+  return { data, events, raw, snapshot: stableSnapshot(raw), backfilledIds };
 }
 function commitContext(state: ReturnType<typeof context>, data: PlannerData, events: CalendarEvent[]) {
   validateData(data); validateEvents(events);
-  guardedStorageWrite([{ key: CALENDAR_KEY, value: JSON.stringify(events) }, { key: PLANNER_KEY, value: JSON.stringify(data) }], state.raw);
-  notifyCalendarChange(); announce();
+  const previous: CalendarEvent[] = JSON.parse(state.raw[CALENDAR_KEY] ?? '[]');
+  const removed = previous.filter((event) => event.type === 'exam' && !events.some((next) => next.id === event.id && next.type === 'exam'));
+  const previousPlans: PlannerData = JSON.parse(state.raw[PLANNER_KEY] ?? '{"plans":[],"runs":[]}');
+  const removedPlans = previousPlans.plans.filter((plan) => !data.plans.some((next) => next.id === plan.id));
+  const retention = prepareExamRetention([...removed.map((event) => eventStudyTarget(event)!), ...removedPlans.map((plan) => planStudyTarget(plan, previous))]);
+  guardedStorageWrite([{ key: CALENDAR_KEY, value: JSON.stringify(events) }, { key: PLANNER_KEY, value: JSON.stringify(data) }, ...(retention ? [retention.write] : [])], { ...state.raw, ...retention?.expected });
+  notifyCalendarChange(); announce(); if (retention) notifyExamRecords();
 }
 function mutate(change: (data: PlannerData) => void) {
   const raw = localStorage.getItem(PLANNER_KEY); const data = requirePlanner(); change(data); validateData(data);
@@ -80,7 +93,7 @@ function withPlanEvent(events: CalendarEvent[], plan: ExamPlan, event: CalendarE
 }
 // Non-destructive legacy migration. Only explicit IDs link records; titles never merge exams.
 export function ensureLinkedExams(): void {
-  const state = context(); let changed = false;
+  const state = context(); let changed = state.backfilledIds.length > 0;
   for (const plan of state.data.plans) {
     const existing = plan.calendarEventId ? state.events.find((event) => event.id === plan.calendarEventId) : state.events.find((event) => event.planId === plan.id || (event.id === plan.id && event.type === 'exam'));
     if (existing && existing.type !== 'exam') throw new Error('Un plan tiene una referencia a un evento que no es un examen. Revisa sus datos antes de cambiarlo.');
@@ -88,6 +101,11 @@ export function ensureLinkedExams(): void {
     if (existing && plan.calendarEventId === existing.id && existing.planId === plan.id) continue;
     const event = existing ? { ...existing, planId: plan.id, subject: existing.subject ?? plan.subject } : examForPlan(plan, state.events, plan);
     plan.calendarEventId = event.id; state.events = withPlanEvent(state.events, plan, event); changed = true;
+  }
+  for (const run of state.data.runs) {
+    if (!state.backfilledIds.includes(run.id)) continue;
+    const plan = state.data.plans.find((item) => item.id === run.planId);
+    if (plan) run.studyTarget = planStudyTarget(plan, state.events);
   }
   if (changed) commitContext(state, state.data, state.events);
 }
@@ -223,13 +241,19 @@ export function deleteExamPlan(id: string): void {
   for (const run of state.data.runs) if (run.planId === id) run.planId = null;
   commitContext(state, state.data, state.events.filter((event) => event.id !== plan.calendarEventId && event.planId !== id && !(event.id === id && event.type === 'exam')));
 }
-export function beginFocusRun(id: string, planId: string | null, creditMode: CreditMode = 'daily'): void {
+export function beginFocusRun(id: string, planId: string | null, creditMode: CreditMode = 'daily', targetEventId?: string | null): void {
   if (creditMode !== 'daily' && creditMode !== 'advance') throw new Error('Elige cómo aplicar el estudio al plan.');
   mutate((data) => {
     if (data.runs.some((run) => run.id === id)) return;
     const plan = data.plans.find((item) => item.id === planId);
     if (planId !== null && (!plan || plan.archived)) throw new Error('No se encuentra un plan activo con ese identificador.');
-    data.runs.push({ id, planId, days: [], creditMode });
+    const calendar = readEvents();
+    const event = targetEventId ? calendar.events.find((item) => item.id === targetEventId) : undefined;
+    if (targetEventId && calendar.error) throw new Error(calendar.error);
+    if (targetEventId && (!event || event.type === 'event')) throw new Error('Selecciona un examen o una tarea de Agenda. Los eventos no se usan en Focus.');
+    const studyTarget = event ? eventStudyTarget(event) : plan ? planStudyTarget(plan, calendar.events) : null;
+    if (plan && studyTarget && (studyTarget.type !== 'exam' || studyTarget.eventId !== planStudyTarget(plan, calendar.events).eventId)) throw new Error('El examen seleccionado no corresponde al plan de estudio.');
+    data.runs.push({ id, planId, days: [], creditMode, ...(studyTarget ? { studyTarget } : {}) });
   });
 }
 export function appendFocusTime(id: string, slices: StudySlice[]): void {

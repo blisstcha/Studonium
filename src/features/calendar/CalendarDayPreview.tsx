@@ -7,15 +7,17 @@ import { getPlanColor } from '../planner/planner.colors';
 import { formatDuration, formatRemaining } from '../../shared/duration';
 import { formatFullDate } from './calendar.dates';
 import { calendarPlansForDate, dayStudySummary, eventSchedule, sortCalendarEvents } from './calendar.view';
+import { formatDedicatedTime, targetStudyMs } from '../study/study.targets';
 import './calendar.day-preview.css';
 
-export default function CalendarDayPreview({ date, events, data, error, onClose, onShowDetails }: {
+export default function CalendarDayPreview({ date, events, data, error, onClose, onShowDetails, onStudyEvent }: {
   date: string;
   events: CalendarEvent[];
   data: PlannerData;
   error?: string;
   onClose: () => void;
   onShowDetails: () => void;
+  onStudyEvent?: (eventId: string) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -47,6 +49,7 @@ export default function CalendarDayPreview({ date, events, data, error, onClose,
           {event.subject && <p className="studonium-calendar-preview-subject">{event.subject}</p>}
           {event.description && <p className="studonium-calendar-preview-description">{event.description}</p>}
           {event.completed && <span className="studonium-calendar-preview-status">Completada</span>}
+          {event.type !== 'event' && <><p className="studonium-calendar-target-time">Dedicado en Focus: <strong>{formatDedicatedTime(targetStudyMs(data, events, {eventId:event.id,type:event.type}))}</strong></p>{onStudyEvent && <button type="button" className="studonium-calendar-focus-button" aria-label={`Usar en Focus: ${event.title}`} onClick={() => onStudyEvent(event.id)}>Usar en Focus</button>}</>}
         </li>)}
         {exams.map(({ plan }) => <li key={`exam-${plan.id}`} className="studonium-calendar-preview-item" style={{ borderLeftColor: getPlanColor(plan) }}><div className="studonium-calendar-preview-meta"><span>Examen</span><strong>Sin hora</strong></div><h4>{plan.name}</h4>{plan.subject && <p>{plan.subject}</p>}</li>)}
       </ul>

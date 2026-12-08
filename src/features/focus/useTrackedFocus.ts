@@ -63,7 +63,7 @@ export function useTrackedFocus(onCompleted: (session: StudySession) => void) {
     return () => { window.clearInterval(interval); window.removeEventListener('focus', updateTime); window.removeEventListener('pagehide', updateTime); document.removeEventListener('visibilitychange', updateTime); };
   }, [timer.phase]);
 
-  function begin(minutes: number, planId: string | null, creditMode: CreditMode = 'daily'): boolean {
+  function begin(minutes: number, planId: string | null, creditMode: CreditMode = 'daily', targetEventId?: string | null): boolean {
     if (timerRef.current.phase === 'running' || timerRef.current.phase === 'paused') return false;
     if (active.current) { complete(); return false; }
     if (!validMinutes(minutes)) { setWarning('Elige de 10 min a 2 h 0 min, en saltos de diez minutos.'); return false; }
@@ -77,7 +77,7 @@ export function useTrackedFocus(onCompleted: (session: StudySession) => void) {
         if (!plan || plan.archived || plan.examDate <= today || pending <= 0) throw new Error('Este plan no tiene estudio disponible en esta modalidad. Elige otro plan o estudio libre.');
       }
       const id = crypto.randomUUID();
-      beginFocusRun(id, planId, creditMode);
+      beginFocusRun(id, planId, creditMode, targetEventId);
       setRunId(id);
       active.current = { session: { id, minutes, completedAt: '', comment: '', published: false }, pending: [] };
       setWarning(''); display(startTimer(createTimer(minutes), performance.now())); return true;

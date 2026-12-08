@@ -90,11 +90,14 @@ test('atrasados: un grupo por plan activo, sin objetivos archivados ni crédito 
 });
 
 const values = new Map();
-globalThis.window = new EventTarget();
-globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key,value) => values.set(key,value) };
+function setupHomeStorage() {
+  values.clear();
+  globalThis.window = new EventTarget();
+  globalThis.localStorage = { getItem: key => values.get(key) ?? null, setItem: (key,value) => values.set(key,value) };
+}
 
 test('tareas y objetivo propios: CRUD persistente sin escribir en agenda ni planificador', () => {
-  values.clear(); values.set('studonium.calendar.v1','calendar-original'); values.set('studonium.planner.v1','planner-original');
+  setupHomeStorage(); values.set('studonium.calendar.v1','calendar-original'); values.set('studonium.planner.v1','planner-original');
   assert.equal(readHome().data.dailyGoalMinutes,null);
   addQuickTask('  Preparar apuntes  ');
   const task = readHome().data.tasks[0];
@@ -111,6 +114,7 @@ test('tareas y objetivo propios: CRUD persistente sin escribir en agenda ni plan
 });
 
 test('datos corruptos y fallos de guardado conservan el registro anterior', () => {
+  setupHomeStorage();
   values.set(HOME_KEY,'broken');
   assert.ok(readHome().error);
   assert.throws(() => addQuickTask('No sobrescribir'));

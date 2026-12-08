@@ -39,6 +39,10 @@
 .studonium-focus-session-summary strong { color: #78538e; }
 .studonium-focus-side { display: grid; gap: 20px; min-width: 0; }
 .studonium-focus-settings { padding: 25px; border: 1px solid #e9dfeb; border-radius: 23px; background: #fffdfa; }
+.studonium-focus-target-select { width: 100%; min-width: 0; min-height: 46px; margin: -7px 0 15px; padding: 10px; border: 1px solid #dac6e5; border-radius: 11px; background: #fffbff; color: #9670aa; font: inherit; font-size: 13px; }
+.studonium-focus-target-summary { display: grid; gap: 5px; margin: 0 0 16px; padding: 12px; border: 1px solid #e4d4ec; border-radius: 12px; background: #fcf7ff; color: #9674a4; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.studonium-focus-target-summary strong { color: #876099; font-size: 13px; }
+@media (max-width: 700px) { .studonium-focus-target-select { font-size: 16px; } }
 .studonium-focus-settings .studonium-focus-plan-summary { margin: 12px 0 16px; padding: 12px; font-size: 11px; }
 .studonium-focus-settings .studonium-focus-plan-summary p { margin: 5px 0 0; }
 .studonium-focus-settings > p:not(.studonium-focus-eyebrow) { color: #89778f; font-size: 12px; line-height: 1.7; }

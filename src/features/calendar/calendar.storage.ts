@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { CalendarEvent } from './calendar.types';
 import { guardedStorageWrite, stableSnapshot, STORAGE_CONFLICT } from '../../shared/local.transaction.ts';
+import { eventStudyTarget } from '../study/study.targets.ts';
+import { notifyExamRecords, prepareExamRetention } from '../study/exam-records.storage.ts';
 export const CALENDAR_KEY = 'studonium.calendar.v1';
 export const CALENDAR_CHANGE = 'studonium:calendar-changed';
 export function isValidDate(value: unknown): value is string {
@@ -46,12 +48,16 @@ export function saveCalendarEvent(event: CalendarEvent, expected?: CalendarEvent
   const raw = localStorage.getItem(CALENDAR_KEY); const events = requireEvents();
   const current = events.find((item) => item.id === event.id); assertEventUnchanged(current, expected);
   const next = current ? events.map((item) => item.id === event.id ? event : item) : [...events, event]; validateEvents(next);
-  guardedStorageWrite([{ key: CALENDAR_KEY, value: JSON.stringify(next) }], { [CALENDAR_KEY]: raw }); notifyCalendarChange();
+  const retention = current?.type === 'exam' && event.type !== 'exam' ? prepareExamRetention([eventStudyTarget(current)!]) : null;
+  guardedStorageWrite([{ key: CALENDAR_KEY, value: JSON.stringify(next) }, ...(retention ? [retention.write] : [])], { [CALENDAR_KEY]: raw, ...retention?.expected });
+  notifyCalendarChange(); if (retention) notifyExamRecords();
 }
 export function deleteCalendarEvent(id: string, expected?: CalendarEvent): void {
   const raw = localStorage.getItem(CALENDAR_KEY); const events = requireEvents(); const current = events.find((item) => item.id === id);
   if (!current) throw new Error('Este evento ya se ha eliminado en otra pestaña.'); assertEventUnchanged(current, expected);
-  guardedStorageWrite([{ key: CALENDAR_KEY, value: JSON.stringify(events.filter((event) => event.id !== id)) }], { [CALENDAR_KEY]: raw }); notifyCalendarChange();
+  const retention = current.type === 'exam' ? prepareExamRetention([eventStudyTarget(current)!]) : null;
+  guardedStorageWrite([{ key: CALENDAR_KEY, value: JSON.stringify(events.filter((event) => event.id !== id)) }, ...(retention ? [retention.write] : [])], { [CALENDAR_KEY]: raw, ...retention?.expected });
+  notifyCalendarChange(); if (retention) notifyExamRecords();
 }
 export function useCalendarEvents() {
   const [state, setState] = useState(readEvents);

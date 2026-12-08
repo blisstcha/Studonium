@@ -1,0 +1,19 @@
+.studonium-profile-exams { margin: 24px 0; }
+.studonium-exam-records { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.studonium-exam-records > li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-width: 0; padding: 17px; border: 1px solid #e3d3ec; border-left: 3px solid #cfb3df; border-radius: 16px; background: linear-gradient(130deg, #fcf6ff, #fffdf8); }
+.studonium-exam-record-info { flex: 1; min-width: 0; }
+.studonium-exam-record-info h3 { margin: 0; color: #825997; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.studonium-exam-record-info p { margin: 5px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+.studonium-exam-record-subject { color: #a18aad; font-size: 11px; }
+.studonium-exam-record-time { display: block; margin-top: 6px; color: #9266a4; font-size: 17px; }
+.studonium-exam-record-info .studonium-exam-record-date { margin-top: 7px; color: #a18cad; font-size: 10px; }
+.studonium-exam-grade { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 88px; min-width: 0; color: #a185b0; font-size: 11px; text-align: center; }
+.studonium-exam-grade-slot { display: grid; place-items: center; width: 78px; min-height: 43px; }
+.studonium-exam-grade-slot input { display: block; box-sizing: border-box; min-height: 40px; min-width: calc(1ch + 1.25rem); max-width: 100%; padding: 7px 9px; border: 1px solid #d5bee4; border-radius: 10px; background: #fff; color: #805894; box-shadow: inset 0 1px 0 #fff, 0 2px 6px #7955890a; font: inherit; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; text-align: center; transition: width 120ms ease; }
+.studonium-exam-grade-slot input::placeholder { color: #c5b3cd; }
+.studonium-exam-grade-slot input[aria-invalid="true"] { border-color: #bf91a5; }
+.studonium-exam-grade-error { max-width: 100%; color: #a26d86; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.studonium-exam-grade-status { min-height: 14px; color: #a58ab3; font-size: 9px; }
+.studonium-exams-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 700px) { .studonium-exam-records > li { padding: 13px 10px 13px 13px; gap: 7px; } .studonium-exam-grade { flex-basis: 78px; } .studonium-exam-record-info h3 { font-size: 14px; } .studonium-exam-grade-slot input { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .studonium-exam-grade-slot input { transition: none; } }

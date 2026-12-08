@@ -15,13 +15,16 @@ import { isValidDate, useCalendarEvents } from './calendar.storage';
 import { calendarPlansForDate, dayStudySummary, eventSchedule, hasCalendarExam, linkedPlanForEvent, sortCalendarEvents, weekLabel } from './calendar.view';
 import EventEditor from './EventEditor';
 import { formatReminder, formatReminderDate } from './calendar.reminders';
+import { formatDedicatedTime, targetStudyMs } from '../study/study.targets';
 import './calendar.css';
 import './calendar.theme.css';
 import './calendar.week.css';
+import './calendar.study.css';
 
-export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
+export default function Calendar({ planner, onStudy, onStudyEvent, onOpenPlanner, target }: {
   planner: PlannerState;
   onStudy: (id: string) => void;
+  onStudyEvent: (eventId: string) => void;
   onOpenPlanner: (eventId?: string) => void;
   target?: { date: string; eventId?: string } | null;
 }) {
@@ -177,6 +180,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
               {quickDelete?.id === event.id && <div id={`calendar-confirm-${event.id}`} className="studonium-calendar-quick-confirm" role="group" aria-label={`Confirmar eliminación de ${event.title}`} onKeyDown={(keyEvent) => { if (keyEvent.key === 'Escape') { keyEvent.preventDefault(); cancelQuickDelete(event.id); } }}><p>{linked ? '¿Eliminar este examen y su plan completo? Se retirarán sus objetivos; el tiempo estudiado se conserva.' : '¿Eliminar este evento?'}</p>{deleteError && <p role="alert">{deleteError}</p>}<div className="studonium-calendar-quick-confirm-actions"><button type="button" className="studonium-calendar-quick-cancel" onClick={() => cancelQuickDelete(event.id)}>Cancelar</button><button type="button" className="studonium-calendar-quick-remove" onClick={confirmQuickDelete}>{linked ? 'Sí, eliminar examen y plan' : 'Sí, eliminar'}</button></div></div>}
               <h3>{event.title}</h3>{event.description && <p className="studonium-calendar-event-description">{event.description}</p>}{event.type === 'exam' && event.subject && <p className="studonium-calendar-event-subject">{event.subject}</p>}
               <p className="studonium-calendar-event-time">{eventSchedule(event)}</p>
+              {event.type !== 'event' && <><p className="studonium-calendar-target-time">Dedicado en Focus: <strong>{planner.error ? 'No disponible' : formatDedicatedTime(targetStudyMs(planner.data, events, {eventId:event.id,type:event.type}))}</strong></p><button type="button" className="studonium-calendar-focus-button" aria-label={`Usar en Focus: ${event.title}`} onClick={() => onStudyEvent(event.id)}>Usar en Focus</button></>}
               {event.reminderSeconds != null && <p className="studonium-calendar-event-reminder">Aviso: {formatReminder(event.reminderSeconds)}<span>{formatReminderDate(event)}</span></p>}
               {event.type === 'exam' && (linked || event.date > todayKey) && <button type="button" className="studonium-calendar-plan-link" onClick={() => onOpenPlanner(event.id)}>{linked ? 'Ver plan de estudio' : 'Crear plan para este examen'}</button>}
               {event.type === 'task' && <label className="studonium-calendar-check"><input type="checkbox" checked={event.completed} onChange={() => toggleTask(event)} disabled={storageBlocked} />{event.completed ? 'Completada' : 'Marcar como completada'}</label>}
@@ -186,7 +190,7 @@ export default function Calendar({ planner, onStudy, onOpenPlanner, target }: {
       </aside>
     </div>
     <p className="studonium-calendar-caption">Guardado en este navegador · Sin sincronización entre dispositivos. Borrar los datos del sitio también borra tu agenda.</p>
-    {dayPreviewOpen && <CalendarDayPreview date={selectedKey} events={events} data={planner.data} error={loaded.error || planner.error} onClose={() => setDayPreviewOpen(false)} onShowDetails={() => {
+    {dayPreviewOpen && <CalendarDayPreview date={selectedKey} events={events} data={planner.data} error={loaded.error || planner.error} onStudyEvent={(id) => { setDayPreviewOpen(false); onStudyEvent(id); }} onClose={() => setDayPreviewOpen(false)} onShowDetails={() => {
       setDayPreviewOpen(false);
       window.requestAnimationFrame(() => { const heading = document.getElementById('calendar-selected-title'); heading?.focus({ preventScroll: true }); heading?.scrollIntoView({ block: 'start' }); });
     }} />}

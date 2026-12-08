@@ -17,6 +17,8 @@ import type { ShopCategory } from './features/shop/shop.catalog';
 import FramedAvatar from './features/frames/FramedAvatar';
 import Home from './features/home/Home';
 import type { FocusTimer } from './features/focus/focus.timer';
+import { readEvents } from './features/calendar/calendar.storage';
+import { credited, dayKey, planTotal } from './features/planner/planner.engine';
 import StudoniumCoin from './shared/StudoniumCoin';
 import './theme/cozy-space.css';
 
@@ -67,6 +69,8 @@ export default function App() {
 
   const planner = usePlanner();
   const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [selectedEventId, setSelectedEventId] = useState('');
+  const [activeTargetId, setActiveTargetId] = useState<string | null>(null);
   const [focusBusy, setFocusBusy] = useState(false);
   const [focusSnapshot, setFocusSnapshot] = useState<FocusTimer | null>(null);
   const [calendarTarget, setCalendarTarget] = useState<{ date: string; eventId?: string } | null>(null);
@@ -82,18 +86,35 @@ export default function App() {
   useEffect(() => {
     if (!planner.error && selectedPlanId && !planner.data.plans.some((plan) => plan.id === selectedPlanId)) {
       setSelectedPlanId('');
-      if (focusBusy) setNotice('El plan se ha eliminado. Tu sesión continúa como estudio libre y el tiempo se conserva.');
+      if (focusBusy) { setSelectedEventId(activeTargetId ?? ''); setNotice('El plan se ha eliminado. La sesión continúa y el estudio conserva su registro.'); }
     }
-  }, [planner.data.plans, planner.error, selectedPlanId, focusBusy]);
+  }, [planner.data.plans, planner.error, selectedPlanId, focusBusy, activeTargetId]);
+  function selectFocusPlan(id: string) { setSelectedPlanId(id); setSelectedEventId(''); }
+  function selectFocusEvent(id: string) { setSelectedEventId(id); setSelectedPlanId(''); }
   function studyPlan(id: string) {
     setActivePage('focus');
-    if (focusBusy && selectedPlanId !== id) {
+    const targetId = planner.data.plans.find((plan) => plan.id === id)?.calendarEventId;
+    if (focusBusy && (selectedPlanId !== id || activeTargetId !== targetId)) {
       setNotice('Ya tienes una sesión en curso. Termínala o reiníciala antes de cambiar de plan.');
       return;
     }
-    setSelectedPlanId(id);
+    selectFocusPlan(id);
     setNotice('');
     document.getElementById('inicio')?.focus();
+  }
+  function studyEvent(eventId: string) {
+    const calendar = readEvents();
+    const event = calendar.events.find((item) => item.id === eventId && item.type !== 'event');
+    if (calendar.error || !event) { setNotice(calendar.error || 'Este examen o tarea ya no está en Agenda.'); return; }
+    setActivePage('focus');
+    if (focusBusy) {
+      setNotice(activeTargetId === eventId ? '' : 'Ya tienes una sesión en curso. Termínala o reiníciala antes de cambiar de examen o tarea.');
+      document.getElementById('inicio')?.focus(); return;
+    }
+    const date = dayKey(new Date());
+    const plan = planner.data.plans.find((item) => event.type === 'exam' && (item.calendarEventId === eventId || event.planId === item.id) && !item.archived && item.examDate > date && planTotal(item) > credited(planner.data, item.id));
+    if (plan) selectFocusPlan(plan.id); else selectFocusEvent(eventId);
+    setNotice(''); document.getElementById('inicio')?.focus();
   }
   function openPlanner(eventId?: string) {
     const linked = eventId ? planner.data.plans.find((plan) => plan.calendarEventId === eventId) : undefined;
@@ -224,9 +245,9 @@ export default function App() {
         {activePage === 'shop' && <Shop category={shopCategory} onCategoryChange={setShopCategory} wallet={wallet} onOpenFocus={openFocus} />}
         {activePage === 'profile' && <Profile profile={profile} storageWarning={profileState.error} onSave={saveLocalProfile} onOpenFocus={openFocus} wallet={wallet} />}
         {activePage === 'planner' && <ExamPlanner state={planner} onStudy={studyPlan} onOpenAgenda={() => openAgenda()} targetPlanId={planTarget} targetExamId={examTarget} focusRunning={focusSnapshot?.phase === 'running'} />}
-        {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onOpenPlanner={openPlanner} target={calendarTarget} />}
+        {activePage === 'calendar' && <Calendar planner={planner} onStudy={studyPlan} onStudyEvent={studyEvent} onOpenPlanner={openPlanner} target={calendarTarget} />}
         <div hidden={activePage !== 'focus'}>
-          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={setSelectedPlanId} onBusyChange={setFocusBusy} onTimerChange={setFocusSnapshot} planetId={wallet.equippedPlanetId} wallet={wallet} />
+          <Focus onSessionCompleted={setSessionToReview} planner={planner} selectedPlanId={selectedPlanId} onSelectPlan={selectFocusPlan} selectedEventId={selectedEventId} onSelectEvent={selectFocusEvent} onTargetChange={setActiveTargetId} onBusyChange={setFocusBusy} onTimerChange={setFocusSnapshot} planetId={wallet.equippedPlanetId} wallet={wallet} />
         </div>
 
         {activePage === 'home' && <Home planner={planner} focus={focusSnapshot} planetId={wallet.equippedPlanetId} onOpenFocus={openFocus} onStudy={studyPlan} onOpenAgenda={openAgenda} onOpenPlan={openPlan} wallet={wallet} />}

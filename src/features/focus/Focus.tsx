@@ -9,6 +9,8 @@ import { getPlanet } from '../planets/planets.catalog';
 import type { WalletController } from '../shop/useWallet';
 import type { StudySession } from '../profile/activity.storage';
 import type { CreditMode, PlannerState } from '../planner/planner.types';
+import { useCalendarEvents } from '../calendar/calendar.storage';
+import { eventStudyTarget, formatDedicatedTime, planStudyTarget, targetStudyMs } from '../study/study.targets';
 import { credited, dayKey, dayPending, MINUTE, planTotal, topicsForRange } from '../planner/planner.engine';
 import { formatDuration, formatRemaining } from '../../shared/duration';
 import './focus.css';
@@ -26,12 +28,16 @@ interface FocusProps {
   planner: PlannerState;
   selectedPlanId: string;
   onSelectPlan: (id: string) => void;
+  selectedEventId: string;
+  onSelectEvent: (id: string) => void;
+  onTargetChange?: (eventId: string | null) => void;
   onBusyChange: (busy: boolean) => void;
   planetId: string;
   wallet: WalletController;
   onTimerChange?: (timer: FocusTimer) => void;
 }
-export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, onBusyChange, planetId, wallet, onTimerChange }: FocusProps) {
+export default function Focus({ onSessionCompleted, planner, selectedPlanId, onSelectPlan, selectedEventId, onSelectEvent, onTargetChange, onBusyChange, planetId, wallet, onTimerChange }: FocusProps) {
+  const calendar = useCalendarEvents();
   const [minutesInput, setMinutesInput] = useState('30');
   const [confirmReset, setConfirmReset] = useState(false);
   const [planetPickerOpen, setPlanetPickerOpen] = useState(false);
@@ -54,21 +60,27 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
   const today = dayKey(new Date());
   const selectedPlan = planner.data.plans.find((plan) => plan.id === selectedPlanId);
   const run = planner.data.runs.find((item) => item.id === tracked.runId);
+  useEffect(() => { onTargetChange?.(locked ? run?.studyTarget?.eventId ?? null : null); }, [locked, run?.studyTarget?.eventId, onTargetChange]);
   const runCredit = run?.days.reduce((sum, day) => sum + day.creditedMs, 0) ?? 0;
   const runExtra = run?.days.reduce((sum, day) => sum + day.studiedMs - day.creditedMs, 0) ?? 0;
   const availablePlans = planner.data.plans.filter((plan) => !plan.archived && plan.examDate > today && planTotal(plan) > credited(planner.data, plan.id));
-  const modePlans = availablePlans;
+  const selectedEvent = calendar.events.find((event) => event.id === selectedEventId && event.type !== 'event');
+  const selectableEvents = calendar.events.filter((event) => event.type !== 'event' &&
+    (event.id === selectedEventId || !availablePlans.some((plan) => plan.calendarEventId === event.id || event.planId === plan.id)));
+  const selectedValue = selectedPlanId ? `plan:${selectedPlanId}` : selectedEventId ? `event:${selectedEventId}` : '';
+  const target = locked && run?.studyTarget ? run.studyTarget : selectedPlan ? planStudyTarget(selectedPlan, calendar.events) : selectedEvent ? eventStudyTarget(selectedEvent) : null;
+  const dedicated = target ? targetStudyMs(planner.data, calendar.events, target) : 0;
   const selectedPlanActive = selectedPlan && !selectedPlan.archived && selectedPlan.examDate > today;
   const pendingToday = selectedPlanActive ? dayPending(planner.data, selectedPlan, today) : 0;
   const totalPending = selectedPlan ? Math.max(0, planTotal(selectedPlan) - credited(planner.data, selectedPlan.id)) : 0;
   const pending = selectedPlanActive ? creditMode === 'advance' ? totalPending : pendingToday : 0;
   const nextTopics = selectedPlan ? topicsForRange(selectedPlan, credited(planner.data, selectedPlan.id), Math.min(pending, minutes * MINUTE)).join(' → ') : '';
-  const selectionAvailable = !selectedPlanId || creditMode === 'daily' || Boolean(selectedPlanActive && totalPending > 0);
+  const selectionAvailable = selectedPlanId ? creditMode === 'daily' || Boolean(selectedPlanActive && totalPending > 0) : !selectedEventId || Boolean(selectedEvent);
   const freeAfterDaily = Boolean(selectedPlanId && creditMode === 'daily' && pendingToday <= 0);
   function beginSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const planId = freeAfterDaily ? null : selectedPlanId || null;
-    if (tracked.begin(minutes, planId, creditMode)) setConfirmReset(false);
+    if (tracked.begin(minutes, planId, selectedPlanId ? creditMode : 'daily', target?.eventId)) setConfirmReset(false);
   }
   function resetSession() { if (tracked.reset()) { setMinutesInput(String(timer.durationMs / MINUTE)); setConfirmReset(false); } }
   return (
@@ -101,7 +113,6 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
             </svg>
             <button type="button" className="studonium-focus-planet-button" aria-label={`Cambiar planeta de Focus. Actual: ${planet.name}`} title="Cambiar planeta" aria-haspopup="dialog" onClick={() => setPlanetPickerOpen(true)}>
               <FocusPlanet stage={planetStage} planetId={planet.id} />
-              <span className="studonium-focus-planet-change-mark" aria-hidden="true">↻</span>
             </button>
             <span className="studonium-focus-spark spark-right" aria-hidden="true">✧</span>
           </div>
@@ -152,12 +163,26 @@ export default function Focus({ onSessionCompleted, planner, selectedPlanId, onS
             <div className="studonium-focus-duration-controls">
               <select id="focus-minutes" value={minutesInput} disabled={locked} onChange={(event) => setMinutesInput(event.target.value)}>{Array.from({ length: (MAX_FOCUS_MINUTES - MIN_FOCUS_MINUTES) / FOCUS_MINUTE_STEP + 1 }, (_, index) => MIN_FOCUS_MINUTES + index * FOCUS_MINUTE_STEP).map((value) => <option key={value} value={value}>{formatDuration(value)}</option>)}</select>
             </div>
-            {(availablePlans.length > 0 || selectedPlan) && <>
+            {(!selectedEventId && availablePlans.length > 0 || selectedPlan) &&
               <div className="studonium-focus-credit-mode"><label><input type="checkbox" checked={creditMode === 'advance'} disabled={locked} onChange={(event) => setCreditMode(event.target.checked ? 'advance' : 'daily')} /><span>Cuando termines tu sesión diaria, ¿quieres adelantar horas del plan?</span></label><p>{!selectedPlanId ? creditMode === 'advance' ? 'Elige un plan para aplicar el tiempo adicional.' : 'Esta sesión cuenta como estudio libre.' : creditMode === 'advance' ? 'El tiempo adicional se aplica a los siguientes objetivos del plan.' : 'El tiempo que supere el objetivo de hoy cuenta como estudio libre.'}</p></div>
-              <label className="studonium-focus-plan-select">Plan de estudio<select value={selectedPlanId} disabled={locked} onChange={(e) => onSelectPlan(e.target.value)}><option value="">Estudio libre</option>{modePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name} · {creditMode === 'advance' ? 'Plan' : 'Hoy'}: {formatRemaining(creditMode === 'advance' ? planTotal(plan) - credited(planner.data, plan.id) : dayPending(planner.data, plan, today))} pendiente</option>)}{selectedPlan && !modePlans.some((plan) => plan.id === selectedPlan.id) && <option value={selectedPlan.id} disabled>{selectedPlan.name} · {locked ? 'Sesión en curso' : creditMode === 'daily' ? 'Estudio libre' : 'Sin estudio disponible'}</option>}</select></label>
-            </>}
+            }
+            <label className="studonium-focus-plan-select" htmlFor="focus-study-target">Estudiar para</label>
+            <select id="focus-study-target" className="studonium-focus-target-select" value={selectedValue} disabled={locked} onChange={(event) => {
+              const value = event.target.value;
+              if (value.startsWith('plan:')) onSelectPlan(value.slice(5));
+              else { setCreditMode('daily'); onSelectEvent(value.startsWith('event:') ? value.slice(6) : ''); }
+            }}>
+              <option value="">Estudio libre</option>
+              {availablePlans.length > 0 && <optgroup label="Planes de estudio">{availablePlans.map((plan) => <option key={plan.id} value={`plan:${plan.id}`}>{plan.name} · {creditMode === 'advance' ? 'Plan' : 'Hoy'}: {formatRemaining(creditMode === 'advance' ? planTotal(plan) - credited(planner.data, plan.id) : dayPending(planner.data, plan, today))} pendiente</option>)}</optgroup>}
+              {selectableEvents.some((event) => event.type === 'exam') && <optgroup label="Exámenes de Agenda">{selectableEvents.filter((event) => event.type === 'exam').map((event) => <option key={event.id} value={`event:${event.id}`}>{event.title}</option>)}</optgroup>}
+              {selectableEvents.some((event) => event.type === 'task') && <optgroup label="Tareas de Agenda">{selectableEvents.filter((event) => event.type === 'task').map((event) => <option key={event.id} value={`event:${event.id}`}>{event.title}{event.completed ? ' · Completada' : ''}</option>)}</optgroup>}
+              {selectedPlan && !availablePlans.some((plan) => plan.id === selectedPlan.id) && <option value={`plan:${selectedPlan.id}`} disabled>{selectedPlan.name} · {locked ? 'Sesión en curso' : 'Registro de estudio'}</option>}
+              {!selectedPlanId && selectedEventId && !selectedEvent && <option value={`event:${selectedEventId}`} disabled>{run?.studyTarget?.title ?? 'Elemento fuera de Agenda'}</option>}
+            </select>
+            {target && <div className="studonium-focus-target-summary"><strong>{target.title}</strong><span>{target.type === 'exam' ? 'Examen' : 'Tarea'} · Tiempo dedicado: {planner.error ? 'No disponible' : formatDedicatedTime(dedicated)}</span></div>}
+            {calendar.error && <p className="studonium-focus-help" role="alert">{calendar.error}</p>}
             {selectedPlan && <div className="studonium-focus-plan-summary"><strong>{selectedPlan.name}</strong>{freeAfterDaily ? <p>{locked && run?.planId ? 'Objetivo de hoy cubierto; el resto cuenta como estudio libre.' : 'Sin objetivo pendiente hoy: esta sesión cuenta como estudio libre.'}</p> : <p>{creditMode === 'advance' ? 'Pendiente del plan' : 'Hoy queda'}: {formatRemaining(pending)}{nextTopics && ` · ${nextTopics}`}</p>}{locked && <p>Esta sesión: {formatDuration(Math.floor(runCredit / MINUTE))} al plan{runExtra > 0 && ` · ${formatDuration(Math.floor(runExtra / MINUTE))} de estudio libre`}.</p>}{pending > 0 && pending < MIN_FOCUS_MINUTES * MINUTE && <p>Puedes completar lo pendiente durante una sesión de 10 min. Si paras antes, el tiempo efectivo también queda guardado.</p>}</div>}
-            {!locked && !selectionAvailable && <p className="studonium-focus-help" role="status">Este plan no tiene horas pendientes para adelantar. Elige otro plan o estudio libre.</p>}
+            {!locked && !selectionAvailable && <p className="studonium-focus-help" role="status">Este elemento no está disponible en esta modalidad. Elige otro examen, tarea o estudio libre.</p>}
             {planner.error && <p role="alert" className="studonium-planner-error">{planner.error}</p>}
             {locked && <p className="studonium-focus-help">La duración se mantiene durante la sesión.</p>}
             {!locked && <button type="submit" className="studonium-focus-primary studonium-focus-start" disabled={!selectionAvailable || Boolean(planner.error)}>
